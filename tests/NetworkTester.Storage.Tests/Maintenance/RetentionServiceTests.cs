@@ -32,6 +32,18 @@ public sealed class RetentionServiceTests
     }
 
     [Fact]
+    public async Task Retention_BatchedDeletes_LogNoUnorderedRowLimitWarning()
+    {
+        using var database = await TestDatabase.CreateAsync();
+
+        await database.Get<IStorageMaintenance>().RunRetentionAsync(CancellationToken.None);
+        await database.FlushLogsAsync();
+
+        // EF Core's RowLimitingOperationWithoutOrderByWarning (10102): each hourly run used to add six to the capped Logs table.
+        (await database.ScalarAsync<long>("SELECT COUNT(*) FROM Logs WHERE EventId = 10102")).Should().Be(0);
+    }
+
+    [Fact]
     public async Task Retention_PerSecondChunkOlderThanTwoYears_Deleted()
     {
         using var database = await TestDatabase.CreateAsync();

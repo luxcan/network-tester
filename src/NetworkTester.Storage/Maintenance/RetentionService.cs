@@ -27,28 +27,28 @@ public sealed class RetentionService(
         var rawCutoff = (now - NetworkTesterDefaults.RawSampleRetention).UtcTicks;
         foreach (var kind in SampleRetentionClass.PerPacketRawKinds)
         {
-            await DeleteInBatchesAsync(c => c.RunSamples.Where(s => s.Kind == kind && s.EndUtcTicks < rawCutoff), ct).ConfigureAwait(false);
+            await DeleteInBatchesAsync(c => c.RunSamples.Where(s => s.Kind == kind && s.EndUtcTicks < rawCutoff).OrderBy(s => s.EndUtcTicks), ct).ConfigureAwait(false);
         }
 
         var perSecondCutoff = (now - NetworkTesterDefaults.PerSecondSampleRetention).UtcTicks;
         foreach (var kind in SampleRetentionClass.PerSecondKinds)
         {
-            await DeleteInBatchesAsync(c => c.RunSamples.Where(s => s.Kind == kind && s.EndUtcTicks < perSecondCutoff), ct).ConfigureAwait(false);
+            await DeleteInBatchesAsync(c => c.RunSamples.Where(s => s.Kind == kind && s.EndUtcTicks < perSecondCutoff).OrderBy(s => s.EndUtcTicks), ct).ConfigureAwait(false);
         }
 
         await DownsampleMinuteRollupsAsync(now - NetworkTesterDefaults.MinuteRollupRetention, ct).ConfigureAwait(false);
 
         var hourCutoff = (now - NetworkTesterDefaults.HourlyRollupRetention).UtcTicks;
-        await DeleteInBatchesAsync(c => c.Rollups.Where(r => r.Resolution == RollupResolution.Hour && r.MinuteUtcTicks < hourCutoff), ct).ConfigureAwait(false);
+        await DeleteInBatchesAsync(c => c.Rollups.Where(r => r.Resolution == RollupResolution.Hour && r.MinuteUtcTicks < hourCutoff).OrderBy(r => r.MinuteUtcTicks), ct).ConfigureAwait(false);
 
         var gapCutoff = (now - NetworkTesterDefaults.GapRetention).UtcTicks;
-        await DeleteInBatchesAsync(c => c.Gaps.Where(g => g.EndUtcTicks != null && g.EndUtcTicks < gapCutoff), ct).ConfigureAwait(false);
+        await DeleteInBatchesAsync(c => c.Gaps.Where(g => g.EndUtcTicks != null && g.EndUtcTicks < gapCutoff).OrderBy(g => g.EndUtcTicks), ct).ConfigureAwait(false);
 
         var activityCutoff = (now - NetworkTesterDefaults.ActivityRetention).UtcTicks;
-        await DeleteInBatchesAsync(c => c.Activity.Where(a => a.UtcTicks < activityCutoff), ct).ConfigureAwait(false);
+        await DeleteInBatchesAsync(c => c.Activity.Where(a => a.UtcTicks < activityCutoff).OrderBy(a => a.UtcTicks), ct).ConfigureAwait(false);
 
         var clockCutoff = (now - NetworkTesterDefaults.ClockCheckRetention).UtcTicks;
-        await DeleteInBatchesAsync(c => c.ClockChecks.Where(k => k.AtUtcTicks < clockCutoff), ct).ConfigureAwait(false);
+        await DeleteInBatchesAsync(c => c.ClockChecks.Where(k => k.AtUtcTicks < clockCutoff).OrderBy(k => k.AtUtcTicks), ct).ConfigureAwait(false);
 
         await guard.RefreshAsync(ct).ConfigureAwait(false);
     }
@@ -108,7 +108,8 @@ public sealed class RetentionService(
         }
     }
 
-    private async Task DeleteInBatchesAsync<T>(Func<NetworkTesterDbContext, IQueryable<T>> rows, CancellationToken ct)
+    /// <summary>Oldest first: <paramref name="rows"/> is ordered, so each batch is a defined set (no EF Core 10102 warning).</summary>
+    private async Task DeleteInBatchesAsync<T>(Func<NetworkTesterDbContext, IOrderedQueryable<T>> rows, CancellationToken ct)
         where T : class
     {
         int deleted;
