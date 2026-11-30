@@ -17,6 +17,12 @@ public interface IDeviceStore
 
     Task UpsertPeerAsync(PeerDevice peer, CancellationToken ct);
 
+    /// <summary>
+    /// Undoes a pairing that stored a NEW peer but did not complete: removes its row and link settings. Never the
+    /// local row; no-op when absent. Not a user action (revoke is).
+    /// </summary>
+    Task DeletePeerAsync(DeviceId peerId, CancellationToken ct);
+
     /// <summary>The stored settings, or <see cref="LinkSettings.DefaultFor"/> when there are none.</summary>
     Task<LinkSettings> GetLinkSettingsAsync(DeviceId peerId, CancellationToken ct);
 

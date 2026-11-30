@@ -83,6 +83,17 @@ internal sealed class FakeDeviceStore : IDeviceStore
         return Task.CompletedTask;
     }
 
+    public Task DeletePeerAsync(DeviceId peerId, CancellationToken ct)
+    {
+        lock (_lock)
+        {
+            _peers.Remove(peerId);
+            _links.Remove(peerId);
+        }
+
+        return Task.CompletedTask;
+    }
+
     /// <summary>While set and not complete, every link-settings read waits for it: a responder that never answers.</summary>
     public Task? LinkSettingsGate { get; set; }
 

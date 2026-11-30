@@ -36,6 +36,8 @@ internal sealed class FakeActivityLog : IActivityLog
 
     public Task AppendAsync(ActivityEntry entry, CancellationToken ct)
     {
+        // As the EF Core store: a cancelled token writes nothing.
+        ct.ThrowIfCancellationRequested();
         List<TaskCompletionSource<ActivityEntry>> done = [];
         lock (_lock)
         {

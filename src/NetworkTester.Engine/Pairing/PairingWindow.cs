@@ -22,6 +22,7 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
     private int _wrongTries;
     private long _generation;
     private Ticket? _active;
+    private Ticket? _committed;
     private ITimer? _expiry;
 
     public event EventHandler? Changed;
@@ -78,6 +79,7 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
     /// </summary>
     public Ticket? TryBegin(string fromAddress, string? fromName, out string refusalCode)
     {
+        Ticket ticket;
         lock (_lock)
         {
             refusalCode = string.Empty;
@@ -93,12 +95,13 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
                 return null;
             }
 
-            _active = new Ticket(_generation, (byte[])_prs.Clone(), fromAddress);
+            ticket = new Ticket(_generation, (byte[])_prs.Clone(), fromAddress);
+            _active = ticket;
             _state = new PairingWindowState.Contact(_code, fromAddress, fromName);
         }
 
         Raise();
-        return _active;
+        return ticket;
     }
 
     /// <summary>A <c>PairStart</c> arrived: it is a wrong try until its tagA verifies (G12).</summary>
@@ -127,12 +130,22 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
         }
     }
 
-    /// <summary>True while the ticket's code is still the window's code and the window is open.</summary>
-    public bool IsCurrent(Ticket ticket)
+    /// <summary>
+    /// The point of no return before the peer is stored and pinned: true while the ticket's code is still the window's
+    /// code. From here a Close, New code or expiry no longer hides the outcome: <see cref="Succeed"/> still shows Paired
+    /// unless a new code is already on screen, and <see cref="Fail"/> (the commit was rolled back) frees the ticket.
+    /// </summary>
+    public bool TryCommit(Ticket ticket)
     {
         lock (_lock)
         {
-            return IsActive(ticket) && _code is not null;
+            if (!IsActive(ticket) || _code is null)
+            {
+                return false;
+            }
+
+            _committed = ticket;
+            return true;
         }
     }
 
@@ -145,6 +158,11 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
         int triesLeft;
         lock (_lock)
         {
+            if (ReferenceEquals(_committed, ticket))
+            {
+                _committed = null;
+            }
+
             triesLeft = Math.Max(0, NetworkTesterDefaults.PairingMaxWrongTries - _wrongTries);
             if (!IsActive(ticket))
             {
@@ -177,15 +195,28 @@ internal sealed class PairingWindow(PinnedCertificateValidator pins, TimeProvide
         return triesLeft;
     }
 
-    /// <summary>The code is used: the window closes and shows the new peer.</summary>
+    /// <summary>
+    /// The code is used: the window closes and shows the new peer. A committed exchange whose window was closed or
+    /// expired meanwhile still shows Paired; one overtaken by a New code leaves the new code on screen.
+    /// </summary>
     public void Succeed(Ticket ticket, PairedPeer peer)
     {
         lock (_lock)
         {
+            var committed = ReferenceEquals(_committed, ticket);
+            if (committed)
+            {
+                _committed = null;
+            }
+
             if (IsActive(ticket))
             {
                 _active = null;
                 Discard();
+                _state = new PairingWindowState.Paired(peer);
+            }
+            else if (committed && _code is null)
+            {
                 _state = new PairingWindowState.Paired(peer);
             }
 

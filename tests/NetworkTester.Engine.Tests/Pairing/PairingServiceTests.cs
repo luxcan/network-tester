@@ -418,6 +418,101 @@ public sealed class PairingServiceTests
         (await server.WaitForWindowAsync(w => w is PairingWindowState.WrongTry)).Should().Be(new PairingWindowState.WrongTry(code, "127.0.0.1", 4));
     }
 
+    [Fact]
+    public async Task PairAsync_ClientClaimsIdOfAnotherPairedPeer_RefusedAndThatPeerKept()
+    {
+        await using var server = await TestDevice.StartAsync("HQ", _time);
+        await using var client = await TestDevice.StartAsync("Branch-02", _time);
+        await using var original = await TestIdentity.CreateAsync();
+        var paired = client.AsPeer() with { Fingerprint = original.Identity.Fingerprint };
+        await server.Devices.UpsertPeerAsync(paired, CancellationToken.None);
+        server.Pins.Pin(original.Identity.Fingerprint, client.Identity.Id);
+        var code = await server.Pairing.OpenWindowAsync(CancellationToken.None);
+
+        var outcome = await client.PairWithAsync(server, code.Digits);
+
+        outcome.Should().BeOfType<PairingOutcome.Failed>().Which.Failure.Should().Be(PairingFailure.IdentityMismatch);
+        server.Devices.Peers.Should().ContainSingle().Which.Should().Be(paired, "a self-declared id never takes over another peer's row");
+        server.Pins.Classify(original.Identity.Fingerprint).Should().Be(new CertificateVerdict.Pinned(client.Identity.Id));
+        server.Pins.Classify(client.Identity.Fingerprint).Should().NotBeOfType<CertificateVerdict.Pinned>();
+        client.Devices.Peers.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task PairAsync_ServerClaimsIdOfAnotherPairedPeer_ClientRefusesAndKeepsThatPeer()
+    {
+        await using var server = await TestDevice.StartAsync("HQ", _time);
+        await using var client = await TestDevice.StartAsync("Branch-02", _time);
+        await using var original = await TestIdentity.CreateAsync();
+        var paired = server.AsPeer() with { Fingerprint = original.Identity.Fingerprint };
+        await client.Devices.UpsertPeerAsync(paired, CancellationToken.None);
+        client.Pins.Pin(original.Identity.Fingerprint, server.Identity.Id);
+        var code = await server.Pairing.OpenWindowAsync(CancellationToken.None);
+
+        var outcome = await client.PairWithAsync(server, code.Digits);
+
+        outcome.Should().BeOfType<PairingOutcome.Failed>().Which.Failure.Should().Be(PairingFailure.IdentityMismatch);
+        client.Devices.Peers.Should().ContainSingle().Which.Should().Be(paired);
+        client.Pins.Classify(server.Identity.Fingerprint).Should().BeOfType<CertificateVerdict.Unknown>("no pending pin is left behind");
+        server.Devices.Peers.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task PairAsync_ServerFailsAfterStoringThePeer_UndoesItAndKeepsTheCode()
+    {
+        await using var server = await TestDevice.StartAsync("HQ", _time);
+        await using var client = await TestDevice.StartAsync("Branch-02", _time);
+        var code = await server.Pairing.OpenWindowAsync(CancellationToken.None);
+
+        // A revoke landing between the store and the pin: Pin throws, as any failure before PairResult would.
+        server.Devices.PeerUpserted += (_, peer) =>
+        {
+            server.Pins.Pin(peer.Fingerprint, peer.Id);
+            server.Pins.Unpin(peer.Fingerprint, deny: true);
+        };
+
+        var outcome = await client.PairWithAsync(server, code.Digits);
+        var state = await server.WaitForWindowAsync(w => w is PairingWindowState.Waiting);
+
+        outcome.Should().BeOfType<PairingOutcome.Failed>();
+        server.Devices.Peers.Should().BeEmpty("a pairing the client never got is not kept");
+        state.Should().Be(new PairingWindowState.Waiting(code));
+        client.Devices.Peers.Should().BeEmpty();
+        client.Pins.Classify(server.Identity.Fingerprint).Should().NotBeOfType<CertificateVerdict.Pinned>();
+    }
+
+    [Fact]
+    public async Task PairAsync_StopPairingWhileTheServerCommits_StillShowsPaired()
+    {
+        await using var server = await TestDevice.StartAsync("HQ", _time);
+        await using var client = await TestDevice.StartAsync("Branch-02", _time);
+        var code = await server.Pairing.OpenWindowAsync(CancellationToken.None);
+        server.Devices.PeerUpserted += (_, _) => server.Pairing.CloseWindowAsync(CancellationToken.None).GetAwaiter().GetResult();
+
+        var outcome = await client.PairWithAsync(server, code.Digits);
+        var state = await server.WaitForWindowAsync(w => w is PairingWindowState.Paired);
+
+        outcome.Should().BeOfType<PairingOutcome.Succeeded>();
+        state.Should().BeOfType<PairingWindowState.Paired>().Which.Peer.Peer.Id.Should().Be(client.Identity.Id);
+        server.Pins.Classify(client.Identity.Fingerprint).Should().Be(new CertificateVerdict.Pinned(client.Identity.Id));
+    }
+
+    [Fact]
+    public async Task PairAsync_StopPressedAfterPairResult_ReportsTheCompletedPairing()
+    {
+        await using var server = await TestDevice.StartAsync("HQ", _time);
+        await using var client = await TestDevice.StartAsync("Branch-02", _time);
+        var code = await server.Pairing.OpenWindowAsync(CancellationToken.None);
+        using var stop = new CancellationTokenSource();
+        client.Devices.PeerUpserted += (_, _) => stop.Cancel();
+
+        var outcome = await AsyncAssert.CompletesAsync(client.Pairing.PairAsync(server.Address, code.Digits, stop.Token));
+
+        outcome.Should().BeOfType<PairingOutcome.Succeeded>("the server has already stored and pinned this device");
+        client.Pins.Classify(server.Identity.Fingerprint).Should().Be(new CertificateVerdict.Pinned(server.Identity.Id));
+        client.Activity.Entries.Should().ContainSingle(e => e.Kind == ActivityKind.Paired);
+    }
+
     private static string WrongCode(PairingCode code) =>
         code.Digits[..7] + (char)('0' + ((code.Digits[7] - '0' + 1) % 10));
 

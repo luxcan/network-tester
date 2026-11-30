@@ -12,9 +12,13 @@ namespace NetworkTester.Engine.Control;
 /// </summary>
 internal static class TlsOptions
 {
-    public static SslServerAuthenticationOptions Server(DeviceIdentity identity, Func<Fingerprint, bool> accept) => new()
+    public static SslServerAuthenticationOptions Server(DeviceIdentity identity, Func<Fingerprint, bool> accept) =>
+        Server(CertificateContext(identity), accept);
+
+    /// <summary>With a context built once by <see cref="CertificateContext"/>: the listener reuses it for every accepted socket.</summary>
+    public static SslServerAuthenticationOptions Server(SslStreamCertificateContext certificateContext, Func<Fingerprint, bool> accept) => new()
     {
-        ServerCertificateContext = SslStreamCertificateContext.Create(identity.Certificate, additionalCertificates: null, offline: true),
+        ServerCertificateContext = certificateContext,
         ClientCertificateRequired = true,
         EnabledSslProtocols = CipherSuitePolicy.EnabledProtocols,
         CertificateRevocationCheckMode = X509RevocationMode.NoCheck,
@@ -22,10 +26,14 @@ internal static class TlsOptions
         RemoteCertificateValidationCallback = (_, certificate, _, _) => Validate(certificate, accept),
     };
 
+    /// <summary>The own certificate, offline: no chain build touches the network (G14).</summary>
+    public static SslStreamCertificateContext CertificateContext(DeviceIdentity identity) =>
+        SslStreamCertificateContext.Create(identity.Certificate, additionalCertificates: null, offline: true);
+
     public static SslClientAuthenticationOptions Client(DeviceIdentity identity, string targetHost, Func<Fingerprint, bool> accept) => new()
     {
         TargetHost = targetHost,
-        ClientCertificateContext = SslStreamCertificateContext.Create(identity.Certificate, additionalCertificates: null, offline: true),
+        ClientCertificateContext = CertificateContext(identity),
         EnabledSslProtocols = CipherSuitePolicy.EnabledProtocols,
         CertificateRevocationCheckMode = X509RevocationMode.NoCheck,
         AllowRenegotiation = false,

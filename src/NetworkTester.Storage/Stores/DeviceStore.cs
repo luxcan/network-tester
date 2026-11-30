@@ -110,6 +110,14 @@ public sealed class DeviceStore(IDbContextFactory<NetworkTesterDbContext> contex
         await context.SaveChangesAsync(ct).ConfigureAwait(false);
     }
 
+    public async Task DeletePeerAsync(DeviceId peerId, CancellationToken ct)
+    {
+        await using var context = await contexts.CreateDbContextAsync(ct).ConfigureAwait(false);
+        context.Devices.RemoveRange(await context.Devices.Where(d => d.Id == peerId.Value && !d.IsLocal).ToListAsync(ct).ConfigureAwait(false));
+        context.LinkSettings.RemoveRange(await context.LinkSettings.Where(l => l.PeerId == peerId.Value).ToListAsync(ct).ConfigureAwait(false));
+        await context.SaveChangesAsync(ct).ConfigureAwait(false);
+    }
+
     public async Task<LinkSettings> GetLinkSettingsAsync(DeviceId peerId, CancellationToken ct)
     {
         await using var context = await contexts.CreateDbContextAsync(ct).ConfigureAwait(false);

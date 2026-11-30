@@ -815,3 +815,20 @@ Built 29 Nov 2026 on the development PC (Windows 11 26300, .NET 10.0.15, SDK 10.
     was compiled on that thread by on-stack replacement; whether that needs type loads depends on what parallel tests
     already loaded). Fixed: the loop is its own `AggressiveOptimization` method (no OSR) and runs once as a warm-up before
     the measured pass, as `HotPathAllocationTests` measure after warm-up. This item stays open.
+34. **Code review fixes, 30 Nov 2026** (`/code-review high` of pairing, TLS and the control channel):
+    - The server commits through `PairingWindow.TryCommit` (replaces `IsCurrent`): after it, Stop pairing, New code or
+      expiry no longer hide a stored pairing (`Succeed` still shows Paired unless a new code is on screen). If the store,
+      pin or `PairResult` send fails after the row was written, the row is undone (a new peer is deleted and unpinned, a
+      re-paired one gets its old row back) and the code stays usable. **Contract change:** `IDeviceStore.DeletePeerAsync`
+      (contracts.md § 5.2), used only for that undo. `window.Succeed` now runs before the Activity row.
+    - Both sides refuse (IdentityMismatch) a device id that is already a peer row with another fingerprint
+      (`PairingPeerCheck`): a self-declared id can no longer take over or un-revoke another peer's row and pin.
+    - The client stores, pins and writes its Activity row with `CancellationToken.None` once `PairResult` arrived, so Stop
+      or the 15 s budget can no longer report a failure for a pairing it keeps.
+    - `HandshakeThrottle` also caps handshakes in progress (`MaxPendingHandshakes` 64, `MaxPendingHandshakesPerSource`
+      16, Domain defaults) and prunes stale IPs past 256; the listener builds its `SslStreamCertificateContext` once per
+      start and `AuthenticateAsync` never throws or leaks the socket on an unexpected error.
+    - `PairingWindow.TryBegin` returns the ticket it created under the lock.
+    - Not changed: the Pair modal's "Pairing failed: " + message follows the app-wide `RunSafeAsync` pattern. A residual
+      one-sided case remains by design of the protocol: `PairResult` written into the socket but never read by a client
+      that closed at that instant.

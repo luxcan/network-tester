@@ -452,6 +452,7 @@ public interface IDeviceStore
     Task<PeerDevice?> FindPeerAsync(DeviceId id, CancellationToken ct);
     Task<PeerDevice?> FindPeerByFingerprintAsync(Fingerprint fingerprint, CancellationToken ct);
     Task UpsertPeerAsync(PeerDevice peer, CancellationToken ct);
+    Task DeletePeerAsync(DeviceId peerId, CancellationToken ct);                       // undo of an incomplete NEW pairing only (review fix, 30 Nov 2026)
     Task<LinkSettings> GetLinkSettingsAsync(DeviceId peerId, CancellationToken ct);   // defaults when absent
     Task SaveLinkSettingsAsync(LinkSettings settings, CancellationToken ct);
     Task RevokeAsync(DeviceId peerId, DateTimeOffset whenUtc, CancellationToken ct);  // pin removed + deny list

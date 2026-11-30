@@ -111,6 +111,10 @@ public static class NetworkTesterDefaults
     public static readonly TimeSpan UnreachableAfter = TimeSpan.FromMinutes(2);
     public const int MaxControlConnections = 8;
     public const int HandshakeFailuresPerMinute = 5;
+
+    /// <summary>TLS handshakes in progress at once before any identity is known: all sources, then one source IP.</summary>
+    public const int MaxPendingHandshakes = 64;
+    public const int MaxPendingHandshakesPerSource = 16;
     public static readonly TimeSpan CloseFlushTimeout = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan StopWithin = TimeSpan.FromSeconds(1);
     public static readonly TimeSpan PeerLinkRedialMin = TimeSpan.FromSeconds(5);

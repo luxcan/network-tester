@@ -92,7 +92,8 @@ public sealed partial class ControlListener : IAsyncDisposable
                 throw new InvalidOperationException("The control listener is already started.");
             }
 
-            _ = _identity.Current;
+            // Built once per start, not per accepted socket: a connection flood must not cost a context each.
+            var certificateContext = TlsOptions.CertificateContext(_identity.Current);
             var socket = new Socket(bindTo.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { ExclusiveAddressUse = true };
             try
             {
@@ -108,7 +109,7 @@ public sealed partial class ControlListener : IAsyncDisposable
             _socket = socket;
             LocalEndPoint = AddressNormalizer.Normalize(socket.LocalEndPoint);
             _stopping = new CancellationTokenSource();
-            _acceptLoop = AcceptLoopAsync(socket, _stopping.Token);
+            _acceptLoop = AcceptLoopAsync(socket, certificateContext, _stopping.Token);
         }
 
         LogListening(_logger, LocalEndPoint);
@@ -171,7 +172,7 @@ public sealed partial class ControlListener : IAsyncDisposable
         _ => false,
     };
 
-    private async Task AcceptLoopAsync(Socket socket, CancellationToken stop)
+    private async Task AcceptLoopAsync(Socket socket, SslStreamCertificateContext certificateContext, CancellationToken stop)
     {
         while (!stop.IsCancellationRequested)
         {
@@ -190,7 +191,7 @@ public sealed partial class ControlListener : IAsyncDisposable
                 continue;
             }
 
-            var task = Task.Run(() => ServeAsync(accepted, stop), CancellationToken.None);
+            var task = Task.Run(() => ServeAsync(accepted, certificateContext, stop), CancellationToken.None);
             lock (_lock)
             {
                 _running.Add(task);
@@ -208,7 +209,7 @@ public sealed partial class ControlListener : IAsyncDisposable
         }
     }
 
-    private async Task ServeAsync(Socket socket, CancellationToken stop)
+    private async Task ServeAsync(Socket socket, SslStreamCertificateContext certificateContext, CancellationToken stop)
     {
         IPEndPoint remote;
         IPEndPoint local;
@@ -230,7 +231,23 @@ public sealed partial class ControlListener : IAsyncDisposable
             return;
         }
 
-        var connection = await AuthenticateAsync(socket, remote, local, stop).ConfigureAwait(false);
+        if (!_throttle.TryBeginHandshake(remote.Address))
+        {
+            socket.Dispose();
+            Refuse(remote.Address, "too many handshakes in progress", default);
+            return;
+        }
+
+        ControlConnection? connection;
+        try
+        {
+            connection = await AuthenticateAsync(socket, remote, local, certificateContext, stop).ConfigureAwait(false);
+        }
+        finally
+        {
+            _throttle.EndHandshake(remote.Address);
+        }
+
         if (connection is null)
         {
             return;
@@ -265,32 +282,44 @@ public sealed partial class ControlListener : IAsyncDisposable
         }
     }
 
-    /// <summary>TLS with the pin check inside the handshake; null when the client was refused (nothing sent, G4).</summary>
-    private async Task<ControlConnection?> AuthenticateAsync(Socket socket, IPEndPoint remote, IPEndPoint local, CancellationToken stop)
+    /// <summary>
+    /// TLS with the pin check inside the handshake; null when the client was refused (nothing sent, G4). Never throws:
+    /// the socket is closed on every path that returns null.
+    /// </summary>
+    private async Task<ControlConnection?> AuthenticateAsync(Socket socket, IPEndPoint remote, IPEndPoint local, SslStreamCertificateContext certificateContext, CancellationToken stop)
     {
         var clientFingerprint = default(Fingerprint);
-        var stream = new SslStream(new NetworkStream(socket, ownsSocket: true), leaveInnerStreamOpen: false);
-        var options = TlsOptions.Server(_identity.Current, presented =>
-        {
-            clientFingerprint = presented;
-            return _pins.Classify(presented).IsAccepted;
-        });
-        using var timeout = new CancellationTokenSource(NetworkTesterDefaults.HandshakeTimeout, _time);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, stop);
-        HandshakeTimerArmed?.Invoke(this, remote.Address);
+        SslStream? stream = null;
         try
         {
+            stream = new SslStream(new NetworkStream(socket, ownsSocket: true), leaveInnerStreamOpen: false);
+            var options = TlsOptions.Server(certificateContext, presented =>
+            {
+                clientFingerprint = presented;
+                return _pins.Classify(presented).IsAccepted;
+            });
+            using var timeout = new CancellationTokenSource(NetworkTesterDefaults.HandshakeTimeout, _time);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token, stop);
+            HandshakeTimerArmed?.Invoke(this, remote.Address);
             await stream.AuthenticateAsServerAsync(options, linked.Token).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is AuthenticationException or IOException or OperationCanceledException or Win32Exception or ObjectDisposedException)
         {
-            await stream.DisposeAsync().ConfigureAwait(false);
+            await CloseUnauthenticatedAsync(stream, socket).ConfigureAwait(false);
             if (!stop.IsCancellationRequested)
             {
                 _throttle.RecordFailure(remote.Address);
                 Refuse(remote.Address, "handshake failed", clientFingerprint);
             }
 
+            return null;
+        }
+        catch (Exception ex)
+        {
+            // Anything else (a certificate or platform fault) ends this socket only: logged, closed, never thrown.
+            LogHandshakeError(_logger, remote, ex.GetType().Name, ex);
+            await CloseUnauthenticatedAsync(stream, socket).ConfigureAwait(false);
+            Refuse(remote.Address, "handshake error", clientFingerprint);
             return null;
         }
 
@@ -305,6 +334,17 @@ public sealed partial class ControlListener : IAsyncDisposable
         var connection = new ControlConnection(stream, isServerSide: true, clientFingerprint, remote, local, _time, _logger);
         connection.Start();
         return connection;
+    }
+
+    private static async ValueTask CloseUnauthenticatedAsync(SslStream? stream, Socket socket)
+    {
+        if (stream is null)
+        {
+            socket.Dispose();
+            return;
+        }
+
+        await stream.DisposeAsync().ConfigureAwait(false);
     }
 
     /// <summary>Hello → purpose and identity checks → version → cap → HelloAck → the purpose's handler.</summary>
@@ -461,6 +501,9 @@ public sealed partial class ControlListener : IAsyncDisposable
 
     [LoggerMessage(EventId = 7046, Level = LogLevel.Warning, Message = "Connection from {Remote} failed in its handler: {Error}")]
     private static partial void LogHandlerFailed(ILogger logger, IPEndPoint remote, string error, Exception exception);
+
+    [LoggerMessage(EventId = 7047, Level = LogLevel.Warning, Message = "TLS handshake with {Remote} failed unexpectedly: {Error}")]
+    private static partial void LogHandshakeError(ILogger logger, IPEndPoint remote, string error, Exception exception);
 
     [LoggerMessage(EventId = 7045, Level = LogLevel.Warning, Message = "Accept failed: {Error}")]
     private static partial void LogAcceptFailed(ILogger logger, SocketError error);

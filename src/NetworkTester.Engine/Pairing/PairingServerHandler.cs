@@ -175,6 +175,12 @@ internal sealed partial class PairingServerHandler(
             return ExchangeResult.Failed;
         }
 
+        var (previous, claimsAnotherPeer) = await PairingPeerCheck.FindAsync(devices, clientId, clientFingerprint, ct).ConfigureAwait(false);
+        if (claimsAnotherPeer)
+        {
+            return await RefuseAsync(connection, ErrorCodes.IdentityMismatch, from, "the device id belongs to another paired device", ct).ConfigureAwait(false);
+        }
+
         // Step 8: the dial-back authenticates against a pending pin (G11), then NAT detection and PairResult.
         pins.AddPending(clientFingerprint, clientId, NetworkTesterDefaults.PairingPendingPinLifetime);
         var dialBack = await DialBackAsync(client, clientId, ct).ConfigureAwait(false);
@@ -185,7 +191,7 @@ internal sealed partial class PairingServerHandler(
             LogViaNat(logger, observed);
         }
 
-        if (!window.IsCurrent(ticket))
+        if (!window.TryCommit(ticket))
         {
             await connection.SendErrorAsync(ErrorCodes.PairingExpired, null, null, ct).ConfigureAwait(false);
             return ExchangeResult.Failed;
@@ -211,15 +217,50 @@ internal sealed partial class PairingServerHandler(
             UtcOffsetMinutes = hello.UtcOffsetMinutes,
         };
 
-        // Stored and pinned BEFORE PairResult: the client never pins a pairing this side failed to keep.
-        await devices.UpsertPeerAsync(peer, ct).ConfigureAwait(false);
-        pins.Pin(clientFingerprint, clientId);
         var canDial = dialBack == DialBackResult.Ok ? PairCanDial.Both : PairCanDial.ClientToServer;
-        await connection.SendAsync(MessageTypes.PairResult, new PairResultBody(dialBack, observed.ToString(), viaNat, canDial), null, ct).ConfigureAwait(false);
-        await activity.AppendAsync(PairingActivity.Paired(local.Name, peer, system.UserName, time.GetUtcNow()), stop).ConfigureAwait(false);
+        await CommitAsync(connection, peer, previous, new PairResultBody(dialBack, observed.ToString(), viaNat, canDial), ct).ConfigureAwait(false);
+
+        // Paired on both sides from here: the window is told before the Activity row, which a store fault must not undo.
         window.Succeed(ticket, new PairedPeer(peer, viaNat));
+        await activity.AppendAsync(PairingActivity.Paired(local.Name, peer, system.UserName, time.GetUtcNow()), stop).ConfigureAwait(false);
         LogPaired(logger, peer.Name, clientFingerprint.ShortForm, peer.DialDirections);
         return ExchangeResult.Done;
+    }
+
+    /// <summary>
+    /// Stored and pinned BEFORE PairResult, so the client never pins a pairing this side failed to keep; undone when
+    /// PairResult cannot be sent, so this side never keeps a pairing the client did not get.
+    /// </summary>
+    private async Task CommitAsync(ControlConnection connection, PeerDevice peer, PeerDevice? previous, PairResultBody result, CancellationToken ct)
+    {
+        var stored = false;
+        try
+        {
+            await devices.UpsertPeerAsync(peer, ct).ConfigureAwait(false);
+            stored = true;
+            pins.Pin(peer.Fingerprint, peer.Id);
+            await connection.SendAsync(MessageTypes.PairResult, result, null, ct).ConfigureAwait(false);
+        }
+        catch (Exception) when (stored)
+        {
+            await RollBackAsync(peer, previous).ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    /// <summary>A new peer is removed and unpinned; a re-paired one (same certificate, already pinned) gets its old row back.</summary>
+    private async Task RollBackAsync(PeerDevice peer, PeerDevice? previous)
+    {
+        LogRolledBack(logger, peer.Name);
+        if (previous is null)
+        {
+            pins.Unpin(peer.Fingerprint, deny: false);
+            await devices.DeletePeerAsync(peer.Id, CancellationToken.None).ConfigureAwait(false);
+        }
+        else
+        {
+            await devices.UpsertPeerAsync(previous, CancellationToken.None).ConfigureAwait(false);
+        }
     }
 
     /// <summary>The address to store: the advertised host (or the observed IP), with the port when it is not the default.</summary>
@@ -301,6 +342,9 @@ internal sealed partial class PairingServerHandler(
 
     [LoggerMessage(EventId = 7065, Level = LogLevel.Information, Message = "Pairing dial-back to {Name} failed: {Failure}")]
     private static partial void LogDialBackFailed(ILogger logger, string name, DialFailure? failure);
+
+    [LoggerMessage(EventId = 7066, Level = LogLevel.Information, Message = "Pairing with {Name} did not complete after it was stored: undone")]
+    private static partial void LogRolledBack(ILogger logger, string name);
 
     [LoggerMessage(EventId = 7064, Level = LogLevel.Information, Message = "The pairing device reached this one from {Observed}, not an address it advertises (NAT)")]
     private static partial void LogViaNat(ILogger logger, IPAddress observed);

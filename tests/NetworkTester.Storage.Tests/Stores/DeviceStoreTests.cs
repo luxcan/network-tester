@@ -42,6 +42,29 @@ public sealed class DeviceStoreTests
     }
 
     [Fact]
+    public async Task DeviceStore_DeletePeer_RemovesRowAndLinkSettingsOnly()
+    {
+        using var database = await TestDatabase.CreateAsync();
+        var store = database.Get<IDeviceStore>();
+        var undone = NewPeer();
+        var kept = NewPeer("DR-Site", fingerprintSeed: 0x22);
+        var local = new LocalDevice(DeviceId.New(), "HQ", "hq.example.lan", "hq.example.lan", null, 47200, 47201);
+        await store.SaveLocalAsync(local, CancellationToken.None);
+        await store.UpsertPeerAsync(undone, CancellationToken.None);
+        await store.UpsertPeerAsync(kept, CancellationToken.None);
+        await store.SaveLinkSettingsAsync(LinkSettings.DefaultFor(undone.Id) with { LinkSpeedMbps = 100 }, CancellationToken.None);
+
+        await store.DeletePeerAsync(undone.Id, CancellationToken.None);
+        await store.DeletePeerAsync(local.Id, CancellationToken.None);
+        await store.DeletePeerAsync(DeviceId.New(), CancellationToken.None);
+
+        (await store.FindPeerAsync(undone.Id, CancellationToken.None)).Should().BeNull();
+        (await store.GetLinkSettingsAsync(undone.Id, CancellationToken.None)).Should().Be(LinkSettings.DefaultFor(undone.Id));
+        (await store.FindPeerAsync(kept.Id, CancellationToken.None)).Should().Be(kept);
+        (await store.GetLocalAsync(CancellationToken.None)).Should().Be(local, "the local row is never a peer to undo");
+    }
+
+    [Fact]
     public async Task DeviceStore_UtcOffsetMinutes_RoundTripsAndNullMeansUnknown()
     {
         using var database = await TestDatabase.CreateAsync();

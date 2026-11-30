@@ -183,6 +183,12 @@ internal sealed partial class PairingClient(
             return await MismatchAsync(connection, addressText, "PairIdentity certificate is not the TLS certificate", ct).ConfigureAwait(false);
         }
 
+        var (_, claimsAnotherPeer) = await PairingPeerCheck.FindAsync(devices, serverId, serverFingerprint, ct).ConfigureAwait(false);
+        if (claimsAnotherPeer)
+        {
+            return await MismatchAsync(connection, addressText, "the device id belongs to another paired device", ct).ConfigureAwait(false);
+        }
+
         // Step 7: the pending pin lets the server's dial-back in (G11).
         pins.AddPending(serverFingerprint, serverId, NetworkTesterDefaults.PairingPendingPinLifetime);
         onPending(serverFingerprint);
@@ -214,9 +220,11 @@ internal sealed partial class PairingClient(
         {
             UtcOffsetMinutes = ack.UtcOffsetMinutes,
         };
-        await devices.UpsertPeerAsync(peer, ct).ConfigureAwait(false);
+        // The server has stored and pinned this device: neither Stop nor the budget may now leave this side reporting a
+        // failure for a pairing it then keeps, so the rest runs to completion.
+        await devices.UpsertPeerAsync(peer, CancellationToken.None).ConfigureAwait(false);
         pins.Pin(serverFingerprint, serverId);
-        await activity.AppendAsync(PairingActivity.Paired(local.Name, peer, system.UserName, time.GetUtcNow()), ct).ConfigureAwait(false);
+        await activity.AppendAsync(PairingActivity.Paired(local.Name, peer, system.UserName, time.GetUtcNow()), CancellationToken.None).ConfigureAwait(false);
         LogPaired(logger, peer.Name, serverFingerprint.ShortForm, peer.DialDirections, result.ViaNat);
         return new PairingOutcome.Succeeded(new PairedPeer(peer, result.ViaNat));
     }
