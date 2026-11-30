@@ -1,0 +1,47 @@
+{
+  "type": "Result",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 9,
+  "body": {
+    "test": "udpEcho",
+    "responder": {
+      "received": 9,
+      "receivedBitmap": "9wM=",
+      "receiveTimesNs": "gKjWuQeAtIkTgLSJE4DokiaAtIkTgJX1Kv\u002Bs4gSAtIkTgLSJEw==",
+      "firstSeq": 2309737958,
+      "ttlSeen": 60,
+      "tosSeen": 184
+    },
+    "badges": [
+      {
+        "kind": "cpuBound",
+        "level": "green",
+        "text": "CPU had headroom on both devices"
+      }
+    ],
+    "hostSummary": {
+      "utcTicks": 639029198450000000,
+      "cpuTotalPct": 12.5,
+      "busiestCorePct": 30.25,
+      "ownCpuPct": 1.5,
+      "nicName": "Ethernet",
+      "nicSpeedBps": 1000000000,
+      "fullDuplex": true,
+      "inBps": 120000,
+      "outBps": 118000,
+      "otherTrafficBps": 2000,
+      "nicErrors": 0,
+      "nicDiscards": 0,
+      "udpReceiveDrops": 0,
+      "tcpRetransmitPct": 0,
+      "connection": "wired",
+      "wifiSignalPct": null,
+      "vpnAdapterInPath": false,
+      "clockText": "Synced \u00B11.2 ms",
+      "pacingCpuPct": 3.5
+    },
+    "chunk": 0,
+    "last": true
+  }
+}

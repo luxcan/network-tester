@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Run detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+input,textarea{font:inherit;font-size:13px;box-sizing:border-box;padding:5px 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF;color:#1B1B1B;width:100%}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #005FB8;outline-offset:1px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;text-align:left;color:#5C5C5C;font-size:12px;padding:5px 8px;border-bottom:1px solid #E0E0E0;background:#FAFAFA;white-space:nowrap}
+td{padding:4px 8px;border-bottom:1px solid #EDEDED;font-size:12px;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:100%;min-height:800px;display:flex;flex-direction:column;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF">
+
+<div style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+<div style="flex:1"></div>
+<button aria-label="Minimise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#1B1B1B"></path></svg></button>
+<button aria-label="Maximise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="#1B1B1B"></rect></svg></button>
+<a href="CloseApp.dc.html" aria-label="Close" style="height:32px;width:46px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div style="min-height:44px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid #E0E0E0">
+<a href="Main.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#1B1B1B;font-weight:600;text-decoration:none;border-bottom:2px solid #005FB8">Devices</a>
+<a href="Activity.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Activity</a>
+<a href="Settings.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Settings</a>
+<span style="margin-left:12px;color:#5C5C5C"><a href="Main.dc.html">Devices</a> › <a href="LinkDetail.dc.html">Branch-02</a> › <span style="color:#1B1B1B;font-weight:600">{{ profileName }} · today 09:12</span></span>
+<div style="flex:1"></div>
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ stop }}" style="border-color:#C42B1C;background:#FFFFFF;color:#A3261A;font-weight:600"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="#A3261A"></rect></svg>Stop</button>
+</sc-if>
+<sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}">
+<button>Copy summary</button>
+<button>Export CSV</button>
+<a href="TestModal.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none">Run again</a>
+</sc-if>
+</div>
+
+<div style="flex:none;padding:10px 12px 0;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:18px;font-weight:600">{{ profileName }} · HQ ↔ Branch-02</h1>
+<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:{{ stateColor }}"><span style="width:8px;height:8px;border-radius:4px;background:{{ stateColor }}"></span>{{ stateText }}</span>
+<span style="font-size:12px;color:#5C5C5C">{{ setupText }}</span>
+<div style="flex:1"></div>
+<span style="font-size:12px;color:#5C5C5C">{{ clockText }}</span>
+</div>
+<div role="progressbar" aria-label="Overall progress" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" style="height:4px;background:#E0E0E0;border-radius:2px;overflow:hidden"><div style="width:{{ pct }}%;height:4px;background:{{ stateColor }}"></div></div>
+</div>
+
+<div style="flex:1;min-height:0;padding:10px 12px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">
+
+<div style="flex:1 1 230px;max-width:280px;display:flex;flex-direction:column;gap:10px">
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<h2 style="margin:0 0 6px;font-size:13px">Phases</h2>
+<sc-for list="{{ phases }}" as="ph" hint-placeholder-count="6">
+<div style="{{ ph.rowStyle }}"><span style="width:14px;height:14px;flex:none;border-radius:7px;{{ ph.dot }}"></span><span style="flex:1">{{ ph.name }}</span><span style="font-size:11px;color:#5C5C5C">{{ ph.value }}</span></div>
+</sc-for>
+</section>
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-size:13px">Findings</h2>
+<sc-for list="{{ findings }}" as="f" hint-placeholder-count="3">
+<div style="display:flex;gap:8px;font-size:12px;line-height:17px"><span style="width:8px;height:8px;flex:none;border-radius:4px;margin-top:4px;background:{{ f.color }}"></span><span>{{ f.text }}</span></div>
+</sc-for>
+<div style="font-size:11px;color:#5C5C5C;line-height:15px;border-top:1px solid #EDEDED;padding-top:6px">{{ notTested }}</div>
+</section>
+<sc-if value="{{ ended }}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<h2 style="margin:0;font-size:13px">Your notes</h2>
+<label for="rd-label" style="font-size:12px;color:#3D3D3D">Label</label><input id="rd-label" value="Before QoS change">
+<label for="rd-notes" style="font-size:12px;color:#3D3D3D">Notes</label><textarea id="rd-notes" rows="3" style="resize:vertical">Baseline before the carrier enables QoS on 2 Dec.</textarea>
+<button style="align-self:flex-end;background:#005FB8;border-color:#005FB8;color:#FFFFFF">Save notes</button>
+</section>
+</sc-if>
+</div>
+
+<div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px">
+
+<sc-if value="{{ showLatency }}" hint-placeholder-val="{{ true }}">
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<h2 style="margin:0;font-size:13px">Round-trip time, per second</h2>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:2px;background:#005FB8"></span>p50</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:8px;background:#CFE2F6"></span>min–max</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:2px;height:10px;background:#C42B1C"></span>lost probe</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:8px;background:#F1E6D6"></span>under load</span>
+<div style="flex:1"></div>
+<sc-if value="{{ running }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:600;color:#0F7B0F">● LIVE</span></sc-if>
+</div>
+<div style="display:flex;gap:6px">
+<div style="width:34px;flex:none;height:150px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:#5C5C5C;text-align:right"><span>30 ms</span><span>15</span><span>0</span></div>
+<svg role="img" aria-label="RTT per second: about 12 ms idle, rising to about 19 ms while loaded, one lost probe" viewBox="0 0 600 150" preserveAspectRatio="none" style="flex:1;height:150px;display:block">
+<path d="M0 0H600M0 75H600M0 150H600" stroke="#EDEDED" vector-effect="non-scaling-stroke"></path>
+<rect x="300" y="0" width="{{ loadW }}" height="150" fill="#F1E6D6"></rect>
+<polygon points="0,85 300,85 300,52 {{ bandEnd }},52 {{ bandEnd }},96 300,96 300,96 0,96" fill="#CFE2F6"></polygon>
+<polyline points="{{ rttPoints }}" fill="none" stroke="#005FB8" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+<path d="M188 120V150" stroke="#C42B1C" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+</svg>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#5C5C5C;padding-left:40px"><span>0:00</span><span>{{ axisMid }}</span><span>{{ axisEnd }}</span></div>
+<div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;border-top:1px solid #EDEDED;padding-top:8px">
+<div><div style="font-size:11px;color:#5C5C5C">RTT p50 / p95 / p99</div><div style="font-weight:600">12.4 / 14.1 / 18.9 ms</div></div>
+<div><div style="font-size:11px;color:#5C5C5C">Loss · longest gap</div><div style="font-weight:600">1 of 2,900 · 20 ms</div></div>
+<div><div style="font-size:11px;color:#5C5C5C">Jitter (mean / worst second)</div><div style="font-weight:600">0.9 / 2.4 ms</div></div>
+<div><div style="font-size:11px;color:#5C5C5C">Large packets (1,300 B)</div><div style="font-weight:600;color:#0F7B0F">0 of 290 lost</div></div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ showThroughput }}" hint-placeholder-val="{{ false }}">
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+<h2 style="margin:0;font-size:13px">Throughput, per second</h2>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:2px;background:#005FB8"></span>HQ → Branch-02</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:2px;background:#B85C00"></span>Branch-02 → HQ</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:0;border-top:2px dashed #8A8A8A"></span>rate 400 Mbit/s</span>
+<div style="flex:1"></div>
+<span style="font-size:12px">{{ tputNow }}</span>
+</div>
+<div style="display:flex;gap:6px">
+<div style="width:34px;flex:none;height:130px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:#5C5C5C;text-align:right"><span>500</span><span>250</span><span>0</span></div>
+<svg role="img" aria-label="Throughput per second: HQ to Branch-02 near 400 Mbit/s, then Branch-02 to HQ near 400 Mbit/s" viewBox="0 0 600 130" preserveAspectRatio="none" style="flex:1;height:130px;display:block">
+<path d="M0 0H600M0 65H600M0 130H600" stroke="#EDEDED" vector-effect="non-scaling-stroke"></path>
+<path d="M0 26H600" stroke="#8A8A8A" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"></path>
+<polyline points="{{ upPoints }}" fill="none" stroke="#005FB8" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+<polyline points="{{ downPoints }}" fill="none" stroke="#B85C00" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+</svg>
+</div>
+<div style="border-top:1px solid #EDEDED;padding-top:6px;overflow-x:auto">
+<table>
+<thead><tr><th>Stream</th><th style="text-align:right">HQ → Branch-02</th><th style="text-align:right">Retransmits</th><th style="text-align:right">TCP RTT</th><th style="text-align:right">Branch-02 → HQ</th><th style="text-align:right">Retransmits</th><th style="text-align:right">TCP RTT</th></tr></thead>
+<tbody>
+<tr><td>1</td><td style="text-align:right">101 Mbit/s</td><td style="text-align:right">0.01 %</td><td style="text-align:right">18 ms</td><td style="text-align:right">{{ s1 }}</td><td style="text-align:right">{{ r1 }}</td><td style="text-align:right">{{ t1 }}</td></tr>
+<tr><td>2</td><td style="text-align:right">99 Mbit/s</td><td style="text-align:right">0.00 %</td><td style="text-align:right">18 ms</td><td style="text-align:right">{{ s2 }}</td><td style="text-align:right">{{ r1 }}</td><td style="text-align:right">{{ t1 }}</td></tr>
+<tr><td>3</td><td style="text-align:right">100 Mbit/s</td><td style="text-align:right">0.01 %</td><td style="text-align:right">19 ms</td><td style="text-align:right">{{ s3 }}</td><td style="text-align:right">{{ r1 }}</td><td style="text-align:right">{{ t1 }}</td></tr>
+<tr><td>4</td><td style="text-align:right">99 Mbit/s</td><td style="text-align:right">0.01 %</td><td style="text-align:right">18 ms</td><td style="text-align:right">{{ s4 }}</td><td style="text-align:right">{{ r1 }}</td><td style="text-align:right">{{ t1 }}</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</sc-if>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;font-size:13px">Both devices, per second</h2><span style="font-size:12px;color:#5C5C5C">so you can tell a busy PC from a busy link</span></div>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th></th><th>HQ (this device)</th><th style="width:110px"></th><th>Branch-02</th><th style="width:110px"></th></tr></thead>
+<tbody>
+<tr><td>CPU total · busiest core</td><td>18 % · 31 %</td><td><svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="width:100px;height:18px;display:block"><polyline points="0,16 10,15 20,15 30,9 40,8 50,8 60,9 70,8 80,9 90,8 100,9" fill="none" stroke="#005FB8" stroke-width="1.5"></polyline></svg></td><td>22 % · 44 %</td><td><svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="width:100px;height:18px;display:block"><polyline points="0,15 10,15 20,14 30,7 40,6 50,6 60,7 70,6 80,6 90,7 100,6" fill="none" stroke="#005FB8" stroke-width="1.5"></polyline></svg></td></tr>
+<tr><td>Network Tester's own CPU</td><td>6 %</td><td></td><td>9 %</td><td></td></tr>
+<tr><td>Network card · now in / out</td><td>Ethernet 1 Gbit/s · {{ hqNic }}</td><td><svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="width:100px;height:18px;display:block"><polyline points="0,19 10,19 20,19 30,5 40,4 50,4 60,4 70,4 80,4 90,4 100,4" fill="none" stroke="#B85C00" stroke-width="1.5"></polyline></svg></td><td>Ethernet 1 Gbit/s · {{ brNic }}</td><td><svg aria-hidden="true" viewBox="0 0 100 20" preserveAspectRatio="none" style="width:100px;height:18px;display:block"><polyline points="0,19 10,19 20,19 30,5 40,4 50,4 60,5 70,4 80,4 90,4 100,4" fill="none" stroke="#B85C00" stroke-width="1.5"></polyline></svg></td></tr>
+<tr><td>Other traffic on the PC</td><td>3 Mbit/s</td><td></td><td>1 Mbit/s</td><td></td></tr>
+<tr><td>Card errors · discards</td><td>0 · 0</td><td></td><td>0 · 0</td><td></td></tr>
+<tr><td>UDP receive drops · TCP retransmits</td><td>0 · 0.01 %</td><td></td><td>0 · 0.01 %</td><td></td></tr>
+<tr><td>Connection</td><td>Wired · no VPN client · clock ±0.8 ms</td><td></td><td>Wired · no VPN client · clock ±1.1 ms</td><td></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+</div>
+</div>
+
+<div style="min-height:26px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0 12px;background:#EBEEF2;border-top:1px solid #E0E0E0;font-size:12px;color:#3D3D3D">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Listening on 10.1.2.3:47200 since 08:02</span>
+<span>This device: HQ</span>
+<span>Clock: synced ±0.8 ms</span>
+<div style="flex:1"></div>
+<a href="Settings.dc.html">Settings › This device</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"profile":{"editor":"enum","options":["Commission link","Latency","Throughput"],"default":"Commission link"},"state":{"editor":"enum","options":["Running","Completed"],"default":"Running"},"$preview":{"width":1280,"height":1010}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { stopped: false };
+  }
+  renderVals() {
+    const profile = this.props.profile ?? 'Commission link';
+    let st = this.props.state ?? 'Running';
+    if (this.state.stopped) st = 'Stopped';
+    const running = st === 'Running';
+    const isC = profile === 'Commission link', isL = profile === 'Latency', isT = profile === 'Throughput';
+    const ok = (n, v) => ({ name: n, value: v, dot: 'background:#0F7B0F;', rowStyle: 'display:flex;align-items:center;gap:8px;min-height:26px;' });
+    const now = (n, v) => ({ name: n, value: v, dot: 'border:2px solid #005FB8;box-sizing:border-box;', rowStyle: 'display:flex;align-items:center;gap:8px;min-height:26px;background:#F0F6FD;margin:0 -6px;padding:0 6px;border-radius:4px;font-weight:600;' });
+    const wait = (n, v) => ({ name: n, value: v, dot: 'border:1.5px solid #C8C8C8;box-sizing:border-box;', rowStyle: 'display:flex;align-items:center;gap:8px;min-height:26px;color:#5C5C5C;' });
+    const stop = (n, v) => ({ name: n, value: v, dot: 'background:#9D5D00;', rowStyle: 'display:flex;align-items:center;gap:8px;min-height:26px;' });
+    let phases;
+    if (isC) phases = running
+      ? [ok('Connecting', '0.2 s'), ok('Connect time', '12.8 ms'), ok('Latency', '12.4 ms p50'), ok('Find MTU', '1,400 B'), now('HQ → Branch-02', '6 of 10 s'), wait('Branch-02 → HQ', ''), wait('Latency after load', ''), wait('Saving', '')]
+      : [ok('Connecting', '0.2 s'), ok('Connect time', '12.8 ms'), ok('Latency', '12.4 ms p50'), ok('Find MTU', '1,400 B'), ok('HQ → Branch-02', '399 Mbit/s'), ok('Branch-02 → HQ', '398 Mbit/s'), ok('Latency after load', '12.5 ms'), ok('Saving', 'both devices')];
+    if (isL) phases = running
+      ? [ok('Connecting', '0.2 s'), ok('Connect time', '12.8 ms'), now('Latency', '24 of 60 min'), wait('Saving', '')]
+      : [ok('Connecting', '0.2 s'), ok('Connect time', '12.8 ms'), ok('Latency', '1 h · 12.4 ms p50'), ok('Saving', 'both devices')];
+    if (isT) phases = running
+      ? [ok('Connecting', '0.2 s'), now('HQ → Branch-02', '6 of 10 s'), wait('Branch-02 → HQ', ''), wait('Saving', '')]
+      : [ok('Connecting', '0.2 s'), ok('HQ → Branch-02', '399 Mbit/s'), ok('Branch-02 → HQ', '398 Mbit/s'), ok('Saving', 'both devices')];
+    if (st === 'Stopped') phases = phases.map((p) => p.dot.indexOf('#005FB8') >= 0 ? stop(p.name, 'stopped') : p.dot.indexOf('#C8C8C8') >= 0 ? wait(p.name, 'not run') : p);
+    const y = (v) => (150 - v * 5).toFixed(1);
+    const idle = [12.3, 12.5, 12.4, 12.6, 12.2, 12.4, 13.1, 12.5, 12.4, 12.3, 12.6, 12.8, 12.5, 12.4, 12.3, 12.5];
+    const loaded = [17.8, 18.6, 19.2, 18.4, 18.9, 18.1, 18.7, 19.4, 18.2, 18.8, 18.5, 18.3, 18.9, 19.1, 18.6, 18.4];
+    const series = isC ? (running ? idle.concat(loaded.slice(0, 6)) : idle.concat(loaded)) : (isL ? idle.concat(idle) : idle);
+    const step = 600 / 31;
+    const rttPoints = series.map((v, i) => (i * step).toFixed(1) + ',' + y(v)).join(' ');
+    const loadEnd = isC ? (running ? 300 + 6 * step : 600) : 300;
+    const tp = (v) => (130 - v * 0.26).toFixed(1);
+    const upVals = [180, 360, 398, 401, 399, 400, 399, 401, 400, 399, 400, 398];
+    const downVals = [175, 350, 397, 399, 398, 399, 398, 397, 399, 398, 399, 398];
+    const upShown = running ? upVals.slice(0, 8) : upVals;
+    const upPoints = upShown.map((v, i) => (i * 25).toFixed(0) + ',' + tp(v)).join(' ');
+    const downPoints = running ? '' : downVals.map((v, i) => (300 + i * 25).toFixed(0) + ',' + tp(v)).join(' ');
+    const names = { 'Commission link': 'Commission link', Latency: 'Latency', Throughput: 'Throughput' };
+    const setup = (isL ? '1 h at 50 pps · small + large packets · no load' : isT ? '400 Mbit/s (50 %) · 10 s each way · 4 streams' : 'latency 1 min · 400 Mbit/s (50 %) · 10 s each way') + ' · started by a.lee on HQ';
+    let findings;
+    if (running) findings = [{ color: '#0F7B0F', text: 'Idle latency is good for calls so far.' }, { color: '#0F7B0F', text: 'Large packets pass both ways (path MTU 1,400 B).' }, { color: '#9D5D00', text: 'Latency under load is +6 ms so far; final verdict when the load ends.' }];
+    else findings = [
+      { color: '#0F7B0F', text: 'Good for calls when idle: p95 14.1 ms, 1 of 2,900 lost, no gap over 20 ms.' },
+      ...(isL ? [{ color: '#0F7B0F', text: 'Steady for the whole hour: no step in RTT, no loss burst.' }] : []),
+      ...(isC ? [{ color: '#0F7B0F', text: 'Large packets pass both ways (path MTU 1,400 B): no tunnel fragmentation problem.' }, { color: '#0F7B0F', text: 'Latency rises only 6 ms under load: no bufferbloat.' }] : []),
+      ...(isT || isC ? [{ color: '#0F7B0F', text: 'Throughput reached the chosen 400 Mbit/s both ways, all 4 streams even: no bad link member.' }] : []),
+      { color: '#0F7B0F', text: 'Neither PC was the limit: busiest core under 50 %, network card under 50 %, no drops.' }
+    ];
+    const notTested = isL ? 'Not tested: load (run Commission link), QoS classes, other times of day (see monitoring).' : 'Not tested: QoS classes, other times of day (see monitoring).';
+    return {
+      profileName: names[profile], running, ended: !running,
+      stateText: running ? 'Running' : st === 'Stopped' ? 'Stopped by a.lee · partial' : 'Completed',
+      stateColor: running ? '#005FB8' : st === 'Stopped' ? '#9D5D00' : '#0F7B0F',
+      setupText: setup,
+      clockText: running ? (isL ? '24:10 of 1:00:00' : isT ? '0:09 of 0:24' : '1:18 of about 1:45') : 'finished 09:14',
+      pct: running ? (isL ? 40 : isT ? 38 : 74) : 100,
+      phases, findings, notTested,
+      showLatency: isL || isC, showThroughput: isT || isC,
+      rttPoints, loadW: isC ? (loadEnd - 300).toFixed(1) : '0', bandEnd: isC ? loadEnd.toFixed(1) : '300',
+      axisMid: isL ? '30 min' : '0:45', axisEnd: isL ? '1 h' : '1:30',
+      upPoints, downPoints,
+      tputNow: running ? 'now: HQ → Branch-02 399 Mbit/s' : 'result: 399 / 398 Mbit/s',
+      s1: running ? '—' : '100 Mbit/s', s2: running ? '—' : '99 Mbit/s', s3: running ? '—' : '100 Mbit/s', s4: running ? '—' : '99 Mbit/s',
+      r1: running ? '—' : '0.01 %', t1: running ? '—' : '19 ms',
+      hqNic: running ? '12 / 401 Mbit/s' : '3 / 2 Mbit/s', brNic: running ? '402 / 11 Mbit/s' : '2 / 3 Mbit/s',
+      stop: () => this.setState({ stopped: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

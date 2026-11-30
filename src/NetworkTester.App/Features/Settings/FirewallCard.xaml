@@ -1,0 +1,37 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.FirewallCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:FirewallSectionViewModel}">
+  <!-- Settings.dc.html card 5: Managed by and Reachable, the detect-only sentence, the Public hint, the two buttons, the check result. -->
+  <controls:Card Padding="{StaticResource Padding.SettingsCard}" AutomationProperties.Name="{Binding Heading}">
+    <StackPanel>
+      <TextBlock x:Name="FirewallHeading" Style="{StaticResource Text.Section}" Text="{Binding Heading}" Margin="0,0,0,8" />
+      <controls:KeyValueGrid ColumnGap="12" RowGap="4" TextElement.FontSize="{StaticResource Font.Size.Small}">
+        <TextBlock Text="{Binding ManagedByLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="ManagedByValue" Text="{Binding ManagedByText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding ReachableLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="ReachableValue" Text="{Binding ReachableText}" TextWrapping="Wrap"
+                   Foreground="{Binding ReachableLevel, Converter={StaticResource Converter.LevelToBrush}}" />
+      </controls:KeyValueGrid>
+      <TextBlock x:Name="PublicHint" Text="{Binding PublicHint}" FontSize="{StaticResource Font.Size.Small}" Foreground="{StaticResource Brush.Warn}"
+                 TextWrapping="Wrap" Margin="0,8,0,0" Visibility="{Binding PublicHint, Converter={StaticResource Converter.NullToVisibility}}" />
+      <TextBlock x:Name="FirewallCaption" Style="{StaticResource Text.Muted}" Text="{Binding Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+      <WrapPanel Margin="0,8,0,0">
+        <!-- A disabled button still shows its reason (U-5): the tooltip shows on a disabled element too. -->
+        <Button x:Name="CheckReachabilityButton" Content="{Binding CheckReachabilityLabel}" Command="{Binding CheckReachabilityCommand}"
+                Margin="0,0,8,0" ToolTip="{Binding CannotCheckReason}" ToolTipService.ShowOnDisabled="True"
+                AutomationProperties.Name="{Binding CheckReachabilityLabel}" />
+        <Button x:Name="PortsSheetButton" Content="{Binding PortsSheetLabel}" Command="{Binding OpenPortsSheetCommand}"
+                AutomationProperties.Name="{Binding PortsSheetLabel}" />
+      </WrapPanel>
+      <TextBlock x:Name="CheckResult" Text="{Binding CheckText}" FontSize="{StaticResource Font.Size.Small}" TextWrapping="Wrap" Margin="0,8,0,0"
+                 Foreground="{Binding CheckLevel, Converter={StaticResource Converter.LevelToBrush}}"
+                 Visibility="{Binding CheckText, Converter={StaticResource Converter.NullToVisibility}}" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

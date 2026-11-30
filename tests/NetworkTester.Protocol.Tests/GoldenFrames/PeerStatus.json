@@ -1,0 +1,22 @@
+{
+  "type": "PeerStatus",
+  "v": 1,
+  "runId": null,
+  "seq": 8,
+  "body": {
+    "clock": {
+      "kind": "synced",
+      "boundMs": 1.2,
+      "ownOffsetMs": 0.4,
+      "ownBoundMs": 1.2,
+      "ownCheckedUtc": "2026-01-02T03:04:05.0000000Z"
+    },
+    "appVersion": "1.0.0",
+    "monitoring": true,
+    "busy": {
+      "userName": "r.singh",
+      "fromDevice": "DR-Site",
+      "untilUtc": "2026-01-02T03:09:05.0000000Z"
+    }
+  }
+}

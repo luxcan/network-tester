@@ -1,0 +1,43 @@
+{
+  "type": "Progress",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 7,
+  "body": {
+    "second": 5,
+    "responder": {
+      "received": 250,
+      "highestSeq": 2309737967,
+      "duplicates": 1,
+      "droppedBadMac": 0,
+      "droppedRateLimited": 0,
+      "busy": false,
+      "cpuShort": false
+    },
+    "host": {
+      "utcTicks": 639029198450000000,
+      "cpuTotalPct": 12.5,
+      "busiestCorePct": 30.25,
+      "ownCpuPct": 1.5,
+      "nicName": "Ethernet",
+      "nicSpeedBps": 1000000000,
+      "fullDuplex": true,
+      "inBps": 120000,
+      "outBps": 118000,
+      "otherTrafficBps": 2000,
+      "nicErrors": 0,
+      "nicDiscards": 0,
+      "udpReceiveDrops": 0,
+      "tcpRetransmitPct": 0,
+      "connection": "wired",
+      "wifiSignalPct": null,
+      "vpnAdapterInPath": false,
+      "clockText": "Synced \u00B11.2 ms",
+      "pacingCpuPct": 3.5
+    },
+    "clockAnchor": {
+      "wallUtcNs": 1767323045000000000,
+      "monotonicNs": 987654321000
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "type": "AddressAnnounce",
+  "v": 1,
+  "runId": null,
+  "seq": 7,
+  "body": {
+    "address": "10.20.0.5"
+  }
+}

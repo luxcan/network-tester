@@ -1,0 +1,11 @@
+{
+  "type": "Error",
+  "v": 1,
+  "runId": null,
+  "seq": 3,
+  "body": {
+    "code": "WrongCode",
+    "detail": "The code did not match.",
+    "triesLeft": 4
+  }
+}

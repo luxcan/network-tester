@@ -1,0 +1,19 @@
+{
+  "length": 72,
+  "magic": "4E544531",
+  "version": 1,
+  "flags": "IsReply",
+  "type": "MtuAck",
+  "token": "33333333333333333333333333333333",
+  "seq": "0x00000100",
+  "ttl": 255,
+  "tos": 255,
+  "sendNs": 6322191859712,
+  "mtuAckReceivedBytes": 1472,
+  "turnaroundNs": 0,
+  "responderReceiveNs": 0,
+  "probeMac": "683175A095D6EEAC",
+  "echoMac": "7677EBE124B251CC",
+  "paddingBytes": 0,
+  "paddingFill": "none"
+}

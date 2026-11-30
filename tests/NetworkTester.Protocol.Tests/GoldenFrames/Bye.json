@@ -1,0 +1,9 @@
+{
+  "type": "Bye",
+  "v": 1,
+  "runId": null,
+  "seq": 6,
+  "body": {
+    "reason": "appClosing"
+  }
+}

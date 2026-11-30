@@ -1,0 +1,39 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.ClockCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:ClockSectionViewModel}">
+  <!-- Settings.dc.html card 3: the status (8 px dot, SemiBold), Windows' view and the app's own check, the server, Check now. -->
+  <controls:Card Padding="{StaticResource Padding.SettingsCard}" AutomationProperties.Name="{Binding Heading}">
+    <StackPanel>
+      <TextBlock x:Name="ClockHeading" Style="{StaticResource Text.Section}" Text="{Binding Heading}" Margin="0,0,0,8" />
+      <StackPanel x:Name="ClockStatusLine" Orientation="Horizontal">
+        <controls:StatusDot Margin="0,0,6,0" VerticalAlignment="Center"
+                            Fill="{Binding StatusKind, Converter={StaticResource Converter.ClockStatusKindToBrush}}" />
+        <TextBlock x:Name="ClockStatusText" Text="{Binding StatusText}" FontWeight="SemiBold"
+                   Foreground="{Binding StatusKind, Converter={StaticResource Converter.ClockStatusKindToBrush}}" />
+      </StackPanel>
+      <controls:KeyValueGrid ColumnGap="12" RowGap="4" Margin="0,8,0,0" TextElement.FontSize="{StaticResource Font.Size.Small}">
+        <TextBlock Text="{Binding WindowsSourceLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="WindowsSourceValue" Text="{Binding WindowsSourceText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LastSyncLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="LastSyncValue" Text="{Binding LastSyncText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding OwnCheckLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="OwnCheckValue" Text="{Binding OwnCheckText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CrossCheckLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="CrossCheckValue" Text="{Binding CrossCheckText}" TextWrapping="Wrap" />
+      </controls:KeyValueGrid>
+      <TextBlock Text="{Binding TimeServerLabel}" Style="{StaticResource Text.Small}" Margin="0,8,0,3" />
+      <TextBox x:Name="TimeServerField" Text="{Binding TimeServerText, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding TimeServerPlaceholder}"
+               controls:FieldState.IsInvalid="{Binding IsTimeServerInvalid}" AutomationProperties.Name="{Binding TimeServerLabel}" />
+      <TextBlock x:Name="TimeServerError" Style="{StaticResource Text.FieldError}" Text="{Binding TimeServerError}" Margin="0,3,0,0"
+                 Visibility="{Binding TimeServerError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <Button x:Name="CheckNowButton" Content="{Binding CheckNowLabel}" Command="{Binding CheckNowCommand}" HorizontalAlignment="Left"
+              Margin="0,8,0,0" AutomationProperties.Name="{Binding CheckNowLabel}" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

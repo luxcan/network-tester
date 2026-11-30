@@ -1,0 +1,28 @@
+{
+  "type": "TestAccept",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 2,
+  "body": {
+    "sessionToken": "MzMzMzMzMzMzMzMzMzMzMw==",
+    "macKey": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "granted": {
+      "$kind": "udpEcho",
+      "ratePps": 40,
+      "smallPayloadBytes": 72,
+      "largePayloadBytes": 1300,
+      "largeEvery": 10,
+      "duration": 30000000000,
+      "warmupProbes": 20,
+      "lateThreshold": 3000000000,
+      "schedule": "fixed",
+      "dscp": 46,
+      "measureUnderLoad": false
+    },
+    "grantReasons": [
+      "Branch-02 allows at most 40 probes per second, so the test runs at that"
+    ],
+    "expiresAfterMs": 40000,
+    "heavy": false
+  }
+}

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Edit device</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 14px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+input,select{font:inherit;font-size:13px;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF;color:#1B1B1B;width:100%}
+label{font-size:12px;color:#3D3D3D}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #005FB8;outline-offset:1px}
+</style>
+</helmet>
+<div style="width:100%;height:860px;position:relative;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF;overflow:hidden">
+
+<div style="height:32px;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+</div>
+<div style="height:44px;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;padding:0 24px;color:#3D3D3D;gap:24px"><span style="font-weight:600;color:#1B1B1B">Devices</span><span>Activity</span><span>Settings</span></div>
+
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+<div role="dialog" aria-labelledby="dm-title" style="width:100%;max-width:560px;max-height:810px;background:#FFFFFF;border:1px solid #D1D1D1;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,0.22);display:flex;flex-direction:column;overflow:hidden">
+
+<div style="padding:16px 20px 8px;display:flex;align-items:center;gap:12px">
+<h1 id="dm-title" style="margin:0;font-size:18px;font-weight:600">Edit Branch-02</h1>
+<div style="flex:1"></div>
+<a href="Main.dc.html" aria-label="Close" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div style="padding:4px 20px 16px;overflow:auto;display:flex;flex-direction:column;gap:14px">
+
+<section style="display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#005FB8">Connection</h2>
+<div style="display:flex;flex-direction:column;gap:3px;max-width:320px"><label for="d-addr">Address</label><input id="d-addr" value="branch02.example.lan"></div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:12px">
+<span style="color:#5C5C5C">Name</span><span>Branch-02 (PC name BRANCH02-PC) · renamed on that device in its Settings</span>
+<span style="color:#5C5C5C">Paired</span><span>12 Nov 14:31 by a.lee · fingerprint <span style="font-family:Consolas,monospace">9C11-07D2-A4E8</span></span>
+<span style="color:#5C5C5C">Version</span><span>1.0.0 · last resolved 10.20.0.5</span>
+<span style="color:#5C5C5C">Who can start tests</span><span>Both devices</span>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #EDEDED;padding-top:12px">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#005FB8">Tests and monitoring</h2>
+<div style="display:flex;flex-direction:column;gap:3px;max-width:320px"><label for="d-speed">Link speed (optional)</label><div style="display:flex;align-items:center;gap:8px"><input id="d-speed" value="800" inputmode="numeric" style="max-width:120px"><span>Mbit/s</span></div></div>
+<div style="font-size:12px;color:#5C5C5C;margin-top:-4px">Run test suggests half of it (400 Mbit/s) and warns above that. Left blank, tests are capped at 100 Mbit/s.</div>
+<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1B1B1B"><input type="checkbox" checked style="width:16px;height:16px;margin:0"> Continuous monitoring (RTT, loss, jitter · about 5 GB a month)</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1B1B1B"><input type="checkbox" checked style="width:16px;height:16px;margin:0"> Allow throughput tests from Branch-02</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1B1B1B"><input type="checkbox" style="width:16px;height:16px;margin:0"> Metered link (4G/5G backup): slower monitoring and stronger warnings</label>
+</section>
+
+<sc-if value="{{ revoking }}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-direction:column;gap:8px;border:1px solid #F1BBBF;background:#FDF3F4;border-radius:6px;padding:12px">
+<h2 style="margin:0;font-size:13px;font-weight:600;color:#8A1C14">Revoke Branch-02</h2>
+<p style="margin:0;font-size:12px;line-height:18px;color:#3D3D3D">HQ will refuse Branch-02 from now on and stop its monitoring. Pairing again needs a new code. Branch-03 and Branch-04 still trust Branch-02; revoke it there too if needed.</p>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="d-confirm">Type Branch-02 to confirm</label><input id="d-confirm" value="{{ typed }}" onChange="{{ setTyped }}" style="max-width:260px"></div>
+</section>
+</sc-if>
+
+</div>
+
+<div style="padding:12px 20px;background:#F7F7F7;border-top:1px solid #E5E5E5;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<sc-if value="{{ notRevoking }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ startRevoke }}" style="color:#A3261A;border-color:#E3A6AB">Revoke…</button>
+<div style="flex:1"></div>
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Cancel</a>
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none">Save</a>
+</sc-if>
+<sc-if value="{{ revoking }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ cancelRevoke }}">Keep Branch-02</button>
+<div style="flex:1"></div>
+<sc-if value="{{ nameOk }}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #A3261A;border-radius:4px;background:#A3261A;color:#FFFFFF;text-decoration:none">Revoke Branch-02</a>
+</sc-if>
+<sc-if value="{{ nameBad }}" hint-placeholder-val="{{ true }}">
+<button disabled style="background:#E5E5E5;border-color:#E5E5E5;color:#6E6E6E">Revoke Branch-02</button>
+</sc-if>
+</sc-if>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { revoking: false, typed: '' };
+  }
+  renderVals() {
+    const ok = this.state.typed.trim() === 'Branch-02';
+    return {
+      revoking: this.state.revoking, notRevoking: !this.state.revoking,
+      startRevoke: () => this.setState({ revoking: true, typed: '' }),
+      cancelRevoke: () => this.setState({ revoking: false, typed: '' }),
+      typed: this.state.typed,
+      setTyped: (e) => this.setState({ typed: e.target.value }),
+      nameOk: ok, nameBad: !ok
+    };
+  }
+}
+</script>
+</body>
+</html>

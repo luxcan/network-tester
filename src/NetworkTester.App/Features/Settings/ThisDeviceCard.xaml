@@ -1,0 +1,92 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.ThisDeviceCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:ThisDeviceSectionViewModel}">
+  <!-- Settings.dc.html card 1: name, address (with its suggestions), interface, the two ports, the Responder's status line. -->
+  <controls:Card Padding="{StaticResource Padding.SettingsCard}" AutomationProperties.Name="{Binding Heading}">
+    <StackPanel>
+      <TextBlock x:Name="ThisDeviceHeading" Style="{StaticResource Text.Section}" Text="{Binding Heading}" Margin="0,0,0,8" />
+
+      <TextBlock Text="{Binding NameLabel}" Style="{StaticResource Text.Small}" TextWrapping="Wrap" Margin="0,0,0,3" />
+      <TextBox x:Name="DeviceNameField" Text="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}"
+               controls:FieldState.IsInvalid="{Binding IsNameInvalid}" AutomationProperties.Name="{Binding NameLabel}" />
+      <TextBlock x:Name="DeviceNameError" Style="{StaticResource Text.FieldError}" Text="{Binding NameError}" Margin="0,3,0,0"
+                 Visibility="{Binding NameError, Converter={StaticResource Converter.NullToVisibility}}" />
+
+      <TextBlock Text="{Binding AddressLabel}" Style="{StaticResource Text.Small}" Margin="0,8,0,3" />
+      <TextBox x:Name="AddressField" Text="{Binding AdvertisedAddress, UpdateSourceTrigger=PropertyChanged}"
+               controls:FieldState.IsInvalid="{Binding IsAddressInvalid}" AutomationProperties.Name="{Binding AddressLabel}" />
+      <TextBlock x:Name="AddressError" Style="{StaticResource Text.FieldError}" Text="{Binding AddressError}" Margin="0,3,0,0"
+                 Visibility="{Binding AddressError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <TextBlock x:Name="AddressHint" Text="{Binding AddressHint}" FontSize="{StaticResource Font.Size.Small}" Foreground="{StaticResource Brush.Warn}"
+                 TextWrapping="Wrap" Margin="0,3,0,0" Visibility="{Binding AddressHint, Converter={StaticResource Converter.NullToVisibility}}" />
+      <StackPanel x:Name="AddressSuggestions" Orientation="Horizontal" Margin="0,3,0,0"
+                  Visibility="{Binding HasSuggestions, Converter={StaticResource Converter.BoolToVisibility}}">
+        <TextBlock Text="{Binding SuggestionsLabel}" Style="{StaticResource Text.Muted}" Margin="0,0,6,0" />
+        <ItemsControl ItemsSource="{Binding Suggestions}" Focusable="False">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Style="{StaticResource Button.Link}" Content="{Binding}" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,10,0"
+                      Command="{Binding DataContext.UseSuggestionCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                      CommandParameter="{Binding}" AutomationProperties.Name="{Binding}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Text="{Binding InterfaceLabel}" Style="{StaticResource Text.Small}" Margin="0,8,0,3" />
+      <ComboBox x:Name="InterfaceField" ItemsSource="{Binding Interfaces}" SelectedItem="{Binding SelectedInterface}" DisplayMemberPath="Text"
+                controls:FieldState.IsInvalid="{Binding IsInterfaceInvalid}" AutomationProperties.Name="{Binding InterfaceLabel}" />
+      <TextBlock x:Name="InterfaceError" Style="{StaticResource Text.FieldError}" Text="{Binding InterfaceError}" Margin="0,3,0,0"
+                 Visibility="{Binding InterfaceError, Converter={StaticResource Converter.NullToVisibility}}" />
+
+      <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0">
+          <TextBlock Text="{Binding ControlPortLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="ControlPortField" Text="{Binding ControlPortText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                   controls:FieldState.IsInvalid="{Binding IsControlPortInvalid}" AutomationProperties.Name="{Binding ControlPortLabel}" />
+          <TextBlock x:Name="ControlPortError" Style="{StaticResource Text.FieldError}" Text="{Binding ControlPortError}" Margin="0,3,0,0"
+                     Visibility="{Binding ControlPortError, Converter={StaticResource Converter.NullToVisibility}}" />
+          <Button x:Name="UseControlPortLink" Style="{StaticResource Button.Link}" Content="{Binding UseControlPortText}" HorizontalAlignment="Left"
+                  FontSize="{StaticResource Font.Size.Small}" Margin="0,3,0,0" Command="{Binding UseSuggestedControlPortCommand}"
+                  AutomationProperties.Name="{Binding UseControlPortText}"
+                  Visibility="{Binding UseControlPortText, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <TextBlock Text="{Binding DataPortLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="DataPortField" Text="{Binding DataPortText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                   controls:FieldState.IsInvalid="{Binding IsDataPortInvalid}" AutomationProperties.Name="{Binding DataPortLabel}" />
+          <TextBlock x:Name="DataPortError" Style="{StaticResource Text.FieldError}" Text="{Binding DataPortError}" Margin="0,3,0,0"
+                     Visibility="{Binding DataPortError, Converter={StaticResource Converter.NullToVisibility}}" />
+          <Button x:Name="UseDataPortLink" Style="{StaticResource Button.Link}" Content="{Binding UseDataPortText}" HorizontalAlignment="Left"
+                  FontSize="{StaticResource Font.Size.Small}" Margin="0,3,0,0" Command="{Binding UseSuggestedDataPortCommand}"
+                  AutomationProperties.Name="{Binding UseDataPortText}"
+                  Visibility="{Binding UseDataPortText, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+      </Grid>
+
+      <DockPanel x:Name="ResponderLine" Margin="0,8,0,0">
+        <controls:StatusDot DockPanel.Dock="Left" Diameter="{StaticResource Size.Dot.Inline}" Margin="0,5,6,0" VerticalAlignment="Top"
+                            Fill="{Binding StatusLevel, Converter={StaticResource Converter.LevelToBrush}}" />
+        <TextBlock x:Name="ResponderText" Text="{Binding StatusText}" FontSize="{StaticResource Font.Size.Small}" TextWrapping="Wrap"
+                   Foreground="{Binding StatusLevel, Converter={StaticResource Converter.LevelToBrush}}" />
+      </DockPanel>
+      <TextBlock x:Name="ThisDeviceCaption" Style="{StaticResource Text.Muted}" Text="{Binding Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

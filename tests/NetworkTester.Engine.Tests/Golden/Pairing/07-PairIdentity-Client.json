@@ -1,0 +1,16 @@
+{
+  "type": "PairIdentity",
+  "v": 1,
+  "runId": null,
+  "seq": 4,
+  "body": {
+    "deviceId": "11111111-1111-1111-1111-111111111111",
+    "deviceName": "Branch-02",
+    "hostname": "branch02.example.lan",
+    "appVersion": "1.0.0",
+    "advertisedAddress": "10.20.0.5",
+    "controlPort": 47300,
+    "dataPort": 47301,
+    "certificateDer": "wcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHB"
+  }
+}

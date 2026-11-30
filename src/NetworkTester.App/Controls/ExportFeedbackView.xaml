@@ -1,0 +1,31 @@
+<UserControl x:Class="NetworkTester.App.Controls.ExportFeedbackView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:infrastructure="clr-namespace:NetworkTester.App.Infrastructure"
+             mc:Ignorable="d" Focusable="False"
+             d:DataContext="{d:DesignInstance Type=infrastructure:ExportFeedback}"
+             Visibility="{Binding IsShown, Converter={StaticResource Converter.BoolToVisibility}}">
+  <!-- Export CSV / Copy summary outcome (U-8): a green status line, or the error notice; "Change folder…" after an export. -->
+  <Grid>
+    <DockPanel x:Name="FeedbackStatusLine" Visibility="{Binding IsSuccess, Converter={StaticResource Converter.BoolToVisibility}}">
+      <controls:StatusDot DockPanel.Dock="Left" Diameter="{StaticResource Size.Dot.Inline}" Fill="{StaticResource Brush.Ok}" Margin="0,0,6,0" />
+      <Button x:Name="FeedbackChangeFolder" DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Margin="10,0,0,0"
+              FontSize="{StaticResource Font.Size.Small}" Content="{Binding ChangeFolderText}" Command="{Binding ChangeFolderCommand}"
+              AutomationProperties.Name="Change folder"
+              Visibility="{Binding ShowsChangeFolder, Converter={StaticResource Converter.BoolToVisibility}}" />
+      <TextBlock x:Name="FeedbackText" Text="{Binding Text}" Foreground="{StaticResource Brush.Ok}" FontSize="{StaticResource Font.Size.Small}"
+                 TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+    <controls:InlineNotice x:Name="FeedbackError" Kind="Error" Visibility="{Binding IsError, Converter={StaticResource Converter.BoolToVisibility}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Margin="10,0,0,0" FontSize="{StaticResource Font.Size.Small}"
+                Content="{Binding ChangeFolderText}" Command="{Binding ChangeFolderCommand}" AutomationProperties.Name="Change folder"
+                Visibility="{Binding ShowsChangeFolder, Converter={StaticResource Converter.BoolToVisibility}}" />
+        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+      </DockPanel>
+    </controls:InlineNotice>
+  </Grid>
+</UserControl>

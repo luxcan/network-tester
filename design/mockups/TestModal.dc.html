@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Run test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+label{font-size:12px;color:#3D3D3D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #005FB8;outline-offset:1px}
+</style>
+</helmet>
+<div style="width:100%;height:860px;position:relative;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF;overflow:hidden">
+
+<div style="height:32px;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+</div>
+<div style="height:44px;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;padding:0 24px;color:#3D3D3D;gap:24px"><span style="font-weight:600;color:#1B1B1B">Devices</span><span>Activity</span><span>Settings</span></div>
+
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+<div role="dialog" aria-labelledby="tm-title" style="width:100%;max-width:760px;background:#FFFFFF;border:1px solid #D1D1D1;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,0.22);display:flex;flex-direction:column;overflow:hidden">
+
+<div style="padding:16px 20px 4px;display:flex;align-items:center;gap:12px">
+<h1 id="tm-title" style="margin:0;font-size:18px;font-weight:600">Run test · HQ ↔ Branch-02</h1>
+<div style="flex:1"></div>
+<a href="Main.dc.html" aria-label="Close" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+<div style="padding:0 20px 10px;font-size:12px;display:flex;align-items:center;gap:6px;color:{{ statusColor }}"><span style="width:7px;height:7px;border-radius:4px;background:{{ statusColor }}"></span>{{ statusText }}</div>
+
+<div style="padding:4px 20px 16px;display:flex;flex-direction:column;gap:12px">
+
+<div role="radiogroup" aria-label="Profile" style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px">
+<sc-for list="{{ profiles }}" as="p" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{ p.checked }}" disabled="{{ p.disabled }}" onClick="{{ p.pick }}" style="{{ p.cardStyle }}">
+<span style="font-weight:600;font-size:13px">{{ p.name }}</span>
+<span style="font-size:12px;color:#3D3D3D;white-space:normal;text-align:left">{{ p.desc }}</span>
+<span style="font-size:12px;color:#5C5C5C">{{ p.dur }}</span>
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ isLatency }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span style="font-weight:600">Duration</span><span style="font-size:12px;color:#5C5C5C">{{ latHelp }}</span></div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<label for="t-dur" style="font-size:13px;color:#1B1B1B">{{ latLabel }}</label>
+<input id="t-dur" value="{{ durValue }}" onChange="{{ setDur }}" inputmode="numeric" aria-invalid="{{ durInvalid }}" style="{{ durInputStyle }}">
+<select aria-label="Unit" value="{{ durUnit }}" onChange="{{ setUnit }}" style="font:inherit;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF"><option value="min">minutes</option><option value="h">hours</option></select>
+<span style="font-size:12px;color:#5C5C5C">recommended 1 minute · up to 24 hours</span>
+</div>
+<sc-if value="{{ durBad }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#A3261A">Enter 1 minute to 24 hours.</div></sc-if>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="font-weight:600">What will run</div>
+<div style="border:1px solid #E5E5E5;border-radius:6px">
+<sc-for list="{{ phases }}" as="ph" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:10px;height:30px;padding:0 12px;border-bottom:1px solid #EDEDED">
+<span style="width:20px;color:#5C5C5C;font-size:12px">{{ ph.n }}</span>
+<span style="flex:1">{{ ph.name }}</span>
+<span style="color:#5C5C5C;font-size:12px">{{ ph.detail }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ heavy }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<label for="t-rate" style="font-size:13px;color:#1B1B1B;font-weight:600;width:150px">Rate</label>
+<input id="t-rate" value="{{ rateValue }}" onChange="{{ setRate }}" inputmode="numeric" aria-invalid="{{ rateInvalid }}" style="{{ rateInputStyle }}">
+<span>Mbit/s</span>
+<span style="font-size:12px;color:{{ ratePctColor }}">{{ ratePctText }}</span>
+</div>
+<sc-if value="{{ rateBad }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#A3261A;margin-left:158px">Enter 1 to 800 Mbit/s (the link speed set in Edit device).</div></sc-if>
+<sc-if value="{{ showTDur }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+<label for="t-tdur" style="font-size:13px;color:#1B1B1B;font-weight:600;width:150px">Each direction for</label>
+<input id="t-tdur" value="{{ tDurValue }}" onChange="{{ setTDur }}" inputmode="numeric" aria-invalid="{{ tDurInvalid }}" style="{{ tDurInputStyle }}">
+<select aria-label="Unit" value="{{ tUnit }}" onChange="{{ setTUnit }}" style="font:inherit;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF"><option value="s">seconds</option><option value="min">minutes</option><option value="h">hours</option></select>
+<span style="font-size:12px;color:#5C5C5C">recommended 10 seconds · up to 1 hour</span>
+</div>
+<sc-if value="{{ tDurBad }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#A3261A;margin-left:158px">Enter 5 seconds to 1 hour.</div></sc-if>
+</sc-if>
+</div>
+
+<div style="{{ boxStyle }}">
+<div style="display:flex;gap:24px;flex-wrap:wrap">
+<div><div style="font-size:12px;color:{{ boxText }}">Rate</div><div style="font-size:18px;font-weight:600;color:{{ boxStrong }}">{{ rateText }}</div></div>
+<div><div style="font-size:12px;color:{{ boxText }}">Load</div><div style="font-size:14px;font-weight:600;color:{{ boxStrong }};line-height:20px">{{ loadLine1 }}<br>{{ loadLine2 }}</div></div>
+<div><div style="font-size:12px;color:{{ boxText }}">Data sent</div><div style="font-size:18px;font-weight:600;color:{{ boxStrong }}">{{ volume }}</div></div>
+</div>
+<div style="font-size:12px;color:{{ boxText }};font-weight:{{ warnWeight }}">{{ warnText }}</div>
+<sc-if value="{{ longLoad }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:{{ boxText }}">Long load: Branch-02 can refuse a duration above its own limit, and Stop ends it at any time.</div></sc-if>
+<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#1B1B1B"><input type="checkbox" checked="{{ ack }}" onChange="{{ toggleAck }}" style="width:16px;height:16px;margin:0"> {{ ackText }}</label>
+</div>
+</sc-if>
+
+</div>
+
+<div style="padding:12px 20px;background:#F7F7F7;border-top:1px solid #E5E5E5;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="font-size:12px;color:#5C5C5C">{{ footHint }}</span>
+<div style="flex:1"></div>
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Cancel</a>
+<sc-if value="{{ canStart }}" hint-placeholder-val="{{ true }}">
+<a href="RunDetail.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none">Start</a>
+</sc-if>
+<sc-if value="{{ cannotStart }}" hint-placeholder-val="{{ false }}">
+<button disabled style="padding:0 16px;background:#E5E5E5;border-color:#E5E5E5;color:#6E6E6E">Start</button>
+</sc-if>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"peer":{"editor":"enum","options":["Ready","Busy with a heavy test","App closed"],"default":"Ready"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { picked: 'quick', ack: false, rate: '400', durValue: '1', durUnit: 'min', tDur: '10', tUnit: 's' };
+  }
+  renderVals() {
+    const peer = this.props.peer ?? 'Ready';
+    const linkMbps = 800;
+    const defs = [
+      { id: 'quick', name: 'Quick check', desc: 'Connect time and latency. No load on the link.', dur: 'about 30 s', heavy: false, total: '30 s',
+        phases: [['Connecting', ''], ['Connect time', '10 tries'], ['Latency', '30 s at 50 pps · small + large packets'], ['Saving', '']] },
+      { id: 'latency', name: 'Latency', desc: 'Full UDP echo: RTT, loss by direction, jitter. You choose how long.', dur: '1 min to 24 h', heavy: false, total: '', phases: [] },
+      { id: 'throughput', name: 'Throughput', desc: 'TCP, one direction after the other. You choose rate and time.', dur: '10 s to 1 h each way · loads link', heavy: true, total: '30 s',
+        phases: [['Connecting', ''], ['Throughput HQ → Branch-02', '2 s warm-up + 10 s, 4 streams'], ['Throughput Branch-02 → HQ', '2 s warm-up + 10 s, 4 streams'], ['Saving', '']] },
+      { id: 'commission', name: 'Commission link', desc: 'Everything, plus latency while loaded. You choose rate and times.', dur: 'about 2 min by default · loads link', heavy: true, total: '2 min',
+        phases: [['Connecting', ''], ['Connect time', '10 tries'], ['Latency', '60 s at 50 pps · small + large packets'], ['Find MTU', 'both directions'], ['Throughput HQ → Branch-02 (with latency)', '2 s warm-up + 10 s'], ['Throughput Branch-02 → HQ (with latency)', '2 s warm-up + 10 s'], ['Latency after load', '5 s'], ['Saving', '']] }
+    ];
+    const blockedAll = peer === 'App closed';
+    const blockedHeavy = peer === 'Busy with a heavy test';
+    const current = defs.find((d) => d.id === this.state.picked) || defs[0];
+    const num = parseFloat(String(this.state.durValue).replace(',', '.'));
+    const minutesRaw = this.state.durUnit === 'h' ? num * 60 : num;
+    const durBad = !(minutesRaw >= 1 && minutesRaw <= 1440);
+    const minutes = durBad ? 1 : Math.round(minutesRaw);
+    const durText = minutes >= 60 ? (minutes % 60 === 0 ? (minutes / 60) + ' h' : Math.floor(minutes / 60) + ' h ' + (minutes % 60) + ' min') : minutes + ' min';
+    const hasLat = current.id === 'latency' || current.id === 'commission';
+    if (current.id === 'latency') {
+      current.total = durText;
+      current.phases = [['Connecting', ''], ['Connect time', '10 tries'], ['Latency', durText + ' at 50 pps · small + large packets'], ['Saving', '']];
+    }
+    const base = 'height:auto;padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-radius:6px;text-align:left;';
+    const profiles = defs.map((d) => {
+      const disabled = blockedAll || (blockedHeavy && d.heavy);
+      const sel = d.id === current.id;
+      return {
+        name: d.name, desc: d.desc, dur: d.dur, disabled,
+        checked: sel ? 'true' : 'false',
+        cardStyle: base + (disabled ? 'border:1px solid #E5E5E5;background:#F7F7F7;opacity:0.6;' : sel ? 'border:2px solid #005FB8;background:#F0F6FD;' : 'border:1px solid #D1D1D1;background:#FFFFFF;'),
+        pick: () => this.setState({ picked: d.id, ack: false })
+      };
+    });
+    const phases = current.phases.map((p, i) => ({ n: String(i + 1), name: p[0], detail: p[1] }));
+    const fmt = (s) => s >= 3600 ? (s % 3600 === 0 ? (s / 3600) + ' h' : Math.floor(s / 3600) + ' h ' + Math.round((s % 3600) / 60) + ' min') : s >= 60 ? (s % 60 === 0 ? (s / 60) + ' min' : Math.floor(s / 60) + ' min ' + (s % 60) + ' s') : s + ' s';
+    const rateNum = parseFloat(String(this.state.rate).replace(',', '.'));
+    const rateBad = !(rateNum >= 1 && rateNum <= linkMbps);
+    const mbps = rateBad ? 0 : Math.round(rateNum);
+    const pct = rateBad ? 0 : Math.round(mbps / linkMbps * 100);
+    const over = pct > 50;
+    const tNum = parseFloat(String(this.state.tDur).replace(',', '.'));
+    const tSecRaw = this.state.tUnit === 'h' ? tNum * 3600 : this.state.tUnit === 'min' ? tNum * 60 : tNum;
+    const isTput = current.id === 'throughput' || current.id === 'commission';
+    const tDurBad = isTput && !(tSecRaw >= 5 && tSecRaw <= 3600);
+    const perDir = isTput ? (tDurBad ? 10 : Math.round(tSecRaw)) : 10;
+    const loadSec = perDir * 2;
+    if (current.id === 'commission') {
+      current.total = fmt(minutes * 60 + loadSec + 4 + 5 + 15);
+      current.phases = [['Connecting', ''], ['Connect time', '10 tries'], ['Latency', durText + ' at 50 pps · small + large packets'], ['Find MTU', 'both directions'], ['Throughput HQ → Branch-02 (with latency)', '2 s warm-up + ' + fmt(perDir)], ['Throughput Branch-02 → HQ (with latency)', '2 s warm-up + ' + fmt(perDir)], ['Latency after load', '5 s'], ['Saving', '']];
+    } else if (isTput) {
+      current.total = fmt(loadSec + 4);
+      current.phases = [['Connecting', ''], ['Throughput HQ → Branch-02', '2 s warm-up + ' + fmt(perDir) + ', 4 streams'], ['Throughput Branch-02 → HQ', '2 s warm-up + ' + fmt(perDir) + ', 4 streams'], ['Saving', '']];
+    }
+    const mb = mbps * loadSec / 8;
+    const volumeText = mb >= 1000 ? 'about ' + (mb / 1000).toFixed(mb >= 10000 ? 0 : 1) + ' GB' : 'about ' + Math.round(mb) + ' MB';
+    const currentBlocked = blockedAll || (blockedHeavy && current.heavy);
+    const canStart = !currentBlocked && (!current.heavy || (this.state.ack && !rateBad && !tDurBad)) && !(hasLat && durBad);
+    let statusText = 'Branch-02 is up · v1.0.0 · last test 09:12';
+    let statusColor = '#0F7B0F';
+    if (blockedHeavy) { statusText = 'Branch-02 is running a heavy test for r.singh (from Branch-03) until 09:40. Quick check and Latency still work.'; statusColor = '#9D5D00'; }
+    if (blockedAll) { statusText = 'DR-Site’s app is closed since 08:40. Ask someone there to open Network Tester.'; statusColor = '#5C5C5C'; }
+    let footHint = 'Total about ' + current.total + ' · Stop ends it within 1 s and keeps what was measured';
+    if (current.heavy && !this.state.ack && !currentBlocked) footHint = 'Tick the confirmation above to start';
+    if (current.heavy && (rateBad || tDurBad) && !currentBlocked) footHint = 'Fix the rate or duration above to start';
+    if (currentBlocked) footHint = 'Start is off: ' + (blockedAll ? 'the other app is closed' : 'the device is busy with a heavy test');
+    return {
+      profiles, phases, heavy: current.heavy && !currentBlocked,
+      rateValue: this.state.rate, rateBad: current.heavy && rateBad, rateInvalid: rateBad ? 'true' : 'false',
+      rateInputStyle: 'font:inherit;height:30px;width:90px;box-sizing:border-box;padding:0 8px;border-radius:4px;background:#FFFFFF;border:1px solid ' + (rateBad ? '#C42B1C' : over ? '#C42B1C' : '#D1D1D1') + ';border-bottom-color:' + (rateBad || over ? '#C42B1C' : '#8A8A8A') + ';',
+      ratePctText: rateBad ? 'link speed 800 Mbit/s' : pct + ' % of the 800 Mbit/s link speed' + (over ? ' · above half' : ''),
+      ratePctColor: over ? '#A3261A' : '#5C5C5C',
+      setRate: (e) => this.setState({ rate: e.target.value, ack: false }),
+      showTDur: isTput, tDurValue: this.state.tDur, tUnit: this.state.tUnit, tDurBad, tDurInvalid: tDurBad ? 'true' : 'false',
+      tDurInputStyle: 'font:inherit;height:30px;width:90px;box-sizing:border-box;padding:0 8px;border-radius:4px;background:#FFFFFF;border:1px solid ' + (tDurBad ? '#C42B1C' : '#D1D1D1') + ';border-bottom-color:' + (tDurBad ? '#C42B1C' : '#8A8A8A') + ';',
+      setTDur: (e) => this.setState({ tDur: e.target.value, ack: false }),
+      setTUnit: (e) => this.setState({ tUnit: e.target.value, ack: false }),
+      loadLine1: fmt(perDir) + ' HQ → Branch-02,', loadLine2: 'then ' + fmt(perDir) + ' Branch-02 → HQ',
+      longLoad: perDir > 300,
+      isLatency: hasLat && !currentBlocked,
+      latLabel: current.id === 'commission' ? 'Latency part for' : 'Run for',
+      latHelp: current.id === 'commission' ? 'the idle latency part, before the load' : 'no load on the link · about 0.1 Mbit/s each way · keep the app open at both ends',
+      durValue: this.state.durValue, durUnit: this.state.durUnit, durBad: hasLat && durBad, durInvalid: durBad ? 'true' : 'false',
+      durInputStyle: 'font:inherit;height:30px;width:90px;box-sizing:border-box;padding:0 8px;border-radius:4px;background:#FFFFFF;border:1px solid ' + (durBad ? '#C42B1C' : '#D1D1D1') + ';border-bottom-color:' + (durBad ? '#C42B1C' : '#8A8A8A') + ';',
+      setDur: (e) => this.setState({ durValue: e.target.value }),
+      setUnit: (e) => this.setState({ durUnit: e.target.value }),
+      rateText: rateBad ? '—' : mbps + ' Mbit/s (' + pct + ' %)',
+      volume: rateBad ? '—' : volumeText,
+      boxStyle: 'border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;' + (over ? 'border:1px solid #E3A6AB;background:#FDF3F4;' : 'border:1px solid #E9D48A;background:#FFF8E1;'),
+      boxText: over ? '#8A1C14' : '#5A3E00', boxStrong: over ? '#6B140E' : '#3D2A00', warnWeight: over ? '600' : '400',
+      warnText: over
+        ? 'Above half of the link. ' + mbps + ' of 800 Mbit/s leaves little room for real users: calls and applications on this link will likely slow down or drop for about ' + fmt(loadSec) + '. Use a quiet time.'
+        : 'Users on this link may notice it while it runs. Half of the link or less leaves room for them.',
+      ackText: over ? 'I understand this uses ' + pct + ' % of the production link and will affect users for about ' + fmt(loadSec) : 'I understand this loads the production link for about ' + fmt(loadSec),
+      ack: this.state.ack,
+      toggleAck: () => this.setState({ ack: !this.state.ack }),
+      canStart, cannotStart: !canStart, statusText, statusColor, footHint
+    };
+  }
+}
+</script>
+</body>
+</html>

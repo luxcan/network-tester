@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>NetworkTester.App.Tests</RootNamespace>
+    <!-- SkiaSharp.Views.WPF (through ScottPlot.WPF) resolves its net462 build on net10.0-windows: see the App project. -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="FluentAssertions" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\NetworkTester.App\NetworkTester.App.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" Link="Shared\%(Filename)%(Extension)" />
+    <!-- Self-contained Engine.Tests fakes the shell also needs: linked, never copied (one harness). -->
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeDeviceStore.cs" Link="Support\Linked\FakeDeviceStore.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeClockCheckService.cs" Link="Support\Linked\FakeClockCheckService.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeLocalSystemInfo.cs" Link="Support\Linked\FakeLocalSystemInfo.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\InMemoryRawSampleGate.cs" Link="Support\Linked\InMemoryRawSampleGate.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\InMemoryRunStore.cs" Link="Support\Linked\InMemoryRunStore.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeRunCoordinator.cs" Link="Support\Linked\FakeRunCoordinator.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeActivityLog.cs" Link="Support\Linked\FakeActivityLog.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\InMemorySettingsStore.cs" Link="Support\Linked\InMemorySettingsStore.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\InMemoryTimelineNoteStore.cs" Link="Support\Linked\InMemoryTimelineNoteStore.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Logging\CapturingLoggerProvider.cs" Link="Support\Linked\CapturingLoggerProvider.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\FakeFirewallInfo.cs" Link="Support\Linked\FakeFirewallInfo.cs" />
+    <Compile Include="..\NetworkTester.Engine.Tests\Support\Fakes\InMemoryStorageMaintenance.cs" Link="Support\Linked\InMemoryStorageMaintenance.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Golden\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UseWPF drops System.IO from the implicit usings; the linked tests/Shared files rely on it (PRP 22). -->
+    <Using Include="System.IO" />
+    <Using Include="Xunit" />
+    <Using Include="FluentAssertions" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,41 @@
+{
+  "type": "HelloAck",
+  "v": 1,
+  "runId": null,
+  "seq": 1,
+  "body": {
+    "chosenVersion": 1,
+    "appVersion": "1.0.0",
+    "deviceId": "22222222-2222-2222-2222-222222222222",
+    "deviceName": "Branch-02",
+    "hostname": "BRANCH02-PC",
+    "nonce": "IiIiIiIiIiIiIiIiIiIiIg==",
+    "stopwatchFrequency": 10000000,
+    "osBuild": "10.0.26100",
+    "osFeatures": [
+      "tls13",
+      "ip-recvttl",
+      "ip-recvtos",
+      "hires-timer"
+    ],
+    "capabilities": [
+      "udp-echo-v1",
+      "tcp-connect-v1",
+      "tcp-tput-v1",
+      "path-mtu-v1",
+      "host-metrics-v1",
+      "clock-v1",
+      "peer-link-v1",
+      "reachability-v1"
+    ],
+    "observedSourceAddress": "203.0.113.7",
+    "clock": {
+      "kind": "synced",
+      "boundMs": 1.2,
+      "ownOffsetMs": 0.4,
+      "ownBoundMs": 1.2,
+      "ownCheckedUtc": "2026-01-02T03:04:05.0000000Z"
+    },
+    "utcOffsetMinutes": 480
+  }
+}

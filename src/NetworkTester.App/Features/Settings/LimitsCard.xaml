@@ -1,0 +1,62 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.LimitsCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:LimitsSectionViewModel}">
+  <!-- Settings.dc.html card 4: four limits in a two-column grid, then the caption (§ 8 Q10 wording). -->
+  <controls:Card Padding="{StaticResource Padding.SettingsCard}" AutomationProperties.Name="{Binding Heading}">
+    <StackPanel>
+      <TextBlock x:Name="LimitsHeading" Style="{StaticResource Text.Section}" Text="{Binding Heading}" Margin="0,0,0,8" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="8" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel Grid.Row="0" Grid.Column="0">
+          <TextBlock Text="{Binding MaxThroughputLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="MaxThroughputField" Text="{Binding MaxThroughputText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                   Tag="{Binding MaxThroughputPlaceholder}" ToolTip="{Binding MaxThroughputPlaceholder}"
+                   controls:FieldState.IsInvalid="{Binding IsMaxThroughputInvalid}" AutomationProperties.Name="{Binding MaxThroughputLabel}" />
+          <TextBlock x:Name="MaxThroughputError" Style="{StaticResource Text.FieldError}" Text="{Binding MaxThroughputError}" Margin="0,3,0,0"
+                     Visibility="{Binding MaxThroughputError, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+        <StackPanel Grid.Row="0" Grid.Column="2">
+          <TextBlock Text="{Binding MaxDurationLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <DockPanel>
+            <ComboBox x:Name="MaxDurationUnitField" DockPanel.Dock="Right" Margin="6,0,0,0" Width="{StaticResource Size.Field.Number}" ItemsSource="{Binding DurationUnits}"
+                      SelectedItem="{Binding MaxDurationUnit}" DisplayMemberPath="Text" AutomationProperties.Name="Unit" />
+            <TextBox x:Name="MaxDurationField" Text="{Binding MaxDurationText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                     controls:FieldState.IsInvalid="{Binding IsMaxDurationInvalid}" AutomationProperties.Name="{Binding MaxDurationLabel}" />
+          </DockPanel>
+          <TextBlock x:Name="MaxDurationError" Style="{StaticResource Text.FieldError}" Text="{Binding MaxDurationError}" Margin="0,3,0,0"
+                     Visibility="{Binding MaxDurationError, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="0">
+          <TextBlock Text="{Binding MaxStreamsLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="MaxStreamsField" Text="{Binding MaxStreamsText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                   controls:FieldState.IsInvalid="{Binding IsMaxStreamsInvalid}" AutomationProperties.Name="{Binding MaxStreamsLabel}" />
+          <TextBlock x:Name="MaxStreamsError" Style="{StaticResource Text.FieldError}" Text="{Binding MaxStreamsError}" Margin="0,3,0,0"
+                     Visibility="{Binding MaxStreamsError, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+        <StackPanel Grid.Row="2" Grid.Column="2">
+          <TextBlock Text="{Binding HeavyTestsPerHourLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="HeavyTestsPerHourField" Text="{Binding HeavyTestsPerHourText, UpdateSourceTrigger=PropertyChanged}" InputScope="Number"
+                   controls:FieldState.IsInvalid="{Binding IsHeavyTestsPerHourInvalid}" AutomationProperties.Name="{Binding HeavyTestsPerHourLabel}" />
+          <TextBlock x:Name="HeavyTestsPerHourError" Style="{StaticResource Text.FieldError}" Text="{Binding HeavyTestsPerHourError}" Margin="0,3,0,0"
+                     Visibility="{Binding HeavyTestsPerHourError, Converter={StaticResource Converter.NullToVisibility}}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock x:Name="LimitsCaption" Style="{StaticResource Text.Muted}" Text="{Binding Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

@@ -1,0 +1,23 @@
+{
+  "type": "HelloAck",
+  "v": 1,
+  "runId": null,
+  "seq": 1,
+  "body": {
+    "chosenVersion": 1,
+    "appVersion": "1.0.0",
+    "deviceId": "22222222-2222-2222-2222-222222222222",
+    "deviceName": "HQ",
+    "hostname": "hq.example.lan",
+    "nonce": "AgICAgICAgICAgICAgICAg==",
+    "stopwatchFrequency": 10000000,
+    "osBuild": "10.0.26300.0",
+    "osFeatures": [],
+    "capabilities": [],
+    "observedSourceAddress": "10.20.0.5",
+    "clock": {
+      "kind": "unknown"
+    },
+    "utcOffsetMinutes": 480
+  }
+}

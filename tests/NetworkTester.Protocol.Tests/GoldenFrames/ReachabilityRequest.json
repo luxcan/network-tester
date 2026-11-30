@@ -1,0 +1,10 @@
+{
+  "type": "ReachabilityRequest",
+  "v": 1,
+  "runId": null,
+  "seq": 9,
+  "body": {
+    "controlPort": 47200,
+    "dataPort": 47201
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "Hello",
+  "v": 1,
+  "runId": null,
+  "seq": 1,
+  "body": {
+    "minVersion": 1,
+    "maxVersion": 1,
+    "appVersion": "1.0.0",
+    "deviceId": "11111111-1111-1111-1111-111111111111",
+    "deviceName": "Branch-02",
+    "hostname": "branch02.example.lan",
+    "purpose": "pair",
+    "nonce": "AQEBAQEBAQEBAQEBAQEBAQ==",
+    "stopwatchFrequency": 10000000,
+    "osBuild": "10.0.26300.0",
+    "osFeatures": [],
+    "capabilities": [],
+    "userName": "r.singh",
+    "advertisedAddress": "10.20.0.5",
+    "controlPort": 47300,
+    "dataPort": 47301,
+    "utcOffsetMinutes": 480
+  }
+}

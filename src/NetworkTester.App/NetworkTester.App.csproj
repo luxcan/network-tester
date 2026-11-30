@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>NetworkTester.App</RootNamespace>
+    <AssemblyName>NetworkTester</AssemblyName>
+    <AssemblyTitle>Network Tester</AssemblyTitle>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- LibraryImport (AllowSetForegroundWindow, PRP 15 G6) generates unsafe marshalling code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- NU1701: SkiaSharp.Views.WPF (through ScottPlot.WPF) ships only net462 and net*-windows10.0.19041 builds; the locked
+         net10.0-windows TFM takes its net462 build, which runs on .NET 10 WPF (PRP 18 Deviations). -->
+    <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <!-- GenerateDocumentationFile (Directory.Build.props) must not put XML doc files in the portable folder (PRP 21 G4). -->
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="ScottPlot.WPF" />
+    <!-- Design-time only, for dotnet ef (PRP 05 G14); never shipped. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetworkTester.Domain\NetworkTester.Domain.csproj" />
+    <ProjectReference Include="..\NetworkTester.Protocol\NetworkTester.Protocol.csproj" />
+    <ProjectReference Include="..\NetworkTester.Engine\NetworkTester.Engine.csproj" />
+    <ProjectReference Include="..\NetworkTester.Platform.Windows\NetworkTester.Platform.Windows.csproj" />
+    <ProjectReference Include="..\NetworkTester.Storage\NetworkTester.Storage.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetworkTester.App.Tests" />
+  </ItemGroup>
+
+</Project>

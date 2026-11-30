@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Pair device</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 14px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+input{font:inherit;font-size:13px;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF;color:#1B1B1B;width:100%}
+input[readonly]{background:#F5F5F5;color:#3D3D3D}
+label{font-size:12px;color:#3D3D3D}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #005FB8;outline-offset:1px}
+</style>
+</helmet>
+<div style="width:100%;height:860px;position:relative;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF;overflow:hidden">
+
+<div style="height:32px;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+</div>
+<div style="height:44px;border-bottom:1px solid #E0E0E0;display:flex;align-items:center;padding:0 24px;color:#3D3D3D;gap:24px"><span style="font-weight:600;color:#1B1B1B">Devices</span><span>Activity</span><span>Settings</span></div>
+
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.32);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+<div role="dialog" aria-labelledby="pm-title" style="width:100%;max-width:560px;background:#FFFFFF;border:1px solid #D1D1D1;border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,0.22);display:flex;flex-direction:column;overflow:hidden">
+
+<div style="padding:16px 20px 10px;display:flex;align-items:center;gap:12px">
+<h1 id="pm-title" style="margin:0;font-size:18px;font-weight:600">Pair device</h1>
+<div style="flex:1"></div>
+<a href="Main.dc.html" aria-label="Close" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div role="tablist" aria-label="Pairing side" style="display:flex;gap:4px;padding:0 20px;border-bottom:1px solid #E5E5E5">
+<button role="tab" aria-selected="{{ showSel }}" onClick="{{ toShow }}" style="{{ showTabStyle }}">Show a code</button>
+<button role="tab" aria-selected="{{ enterSel }}" onClick="{{ toEnter }}" style="{{ enterTabStyle }}">Enter a code</button>
+</div>
+
+<div style="padding:16px 20px;min-height:300px;display:flex;flex-direction:column;gap:12px">
+
+<sc-if value="{{ isShowOff }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;line-height:20px">Use this when the other person will type a code on their device. Pairing is off until you press the button, and stays on for 10 minutes.</p>
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#0F7B0F"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Listening on ports 47200–47201</div>
+<div><button onClick="{{ startShow }}" style="background:#005FB8;border-color:#005FB8;color:#FFFFFF;height:36px;padding:0 18px">Show a code</button></div>
+</sc-if>
+
+<sc-if value="{{ isShowWaiting }}" hint-placeholder-val="{{ true }}">
+<p style="margin:0;line-height:20px">Read the address and the code to the person at the other device. They press <b>Pair device › Enter a code</b> and type both.</p>
+<div style="background:#F5F8FC;border:1px solid #CFE2F6;border-radius:6px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:baseline">
+<span style="font-size:12px;color:#3D3D3D">Address</span><span style="font-size:20px;font-weight:600">hq.example.lan</span>
+<span style="font-size:12px;color:#3D3D3D">Code</span><span aria-label="Code 4829 1375" style="font-size:34px;font-weight:600;letter-spacing:5px;line-height:42px">4829 1375</span>
+<span style="font-size:12px;color:#3D3D3D">Expires</span><span style="font-size:13px">in 9:42 · works once</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;color:#003E92"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#CFE2F6" stroke-width="2"></circle><path d="M8 1.5a6.5 6.5 0 0 1 6.5 6.5" stroke="#005FB8" stroke-width="2" fill="none"></path></svg>{{ waitText }}</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#0F7B0F"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Listening on ports 47200–47201</div>
+<sc-if value="{{ showWrong }}" hint-placeholder-val="{{ false }}">
+<div style="background:#FDE7E9;border:1px solid #F1BBBF;border-radius:6px;padding:8px 10px;font-size:12px;color:#8A1C14">A wrong code was tried from 10.50.0.9 · 4 tries left. After 5, pairing closes.</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isShowPaired }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0F7B0F"></circle><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#FFFFFF" stroke-width="1.6" fill="none"></path></svg><span style="font-size:16px;font-weight:600">Paired with Branch-05 · v1.0.0</span></div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:12px">
+<span style="color:#5C5C5C">Its fingerprint</span><span><span style="font-family:Consolas,monospace">2B90-44AF-1C7D</span> (should match the one on Branch-05's screen)</span>
+<span style="color:#5C5C5C">Who can start tests</span><span>Both devices</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEnterForm }}" hint-placeholder-val="{{ false }}">
+<p style="margin:0;line-height:20px">Use this when the other device is showing a code. Type what the other person reads to you.</p>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="p-addr">Address of the other device (name or IP; add :port if not 47200)</label><input id="p-addr" placeholder="e.g. branch05.example.lan" value="{{ addr }}" onChange="{{ setAddr }}" readOnly="{{ locked }}"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="p-code">8-digit code from the other device</label><input id="p-code" inputmode="numeric" placeholder="e.g. 4829 1375" value="{{ code }}" onChange="{{ setCode }}" readOnly="{{ locked }}" style="font-size:20px;letter-spacing:4px;height:40px;max-width:240px"></div>
+<sc-if value="{{ enterWrong }}" hint-placeholder-val="{{ false }}">
+<div style="background:#FDE7E9;border:1px solid #F1BBBF;border-radius:6px;padding:8px 10px;font-size:12px;color:#8A1C14">The code did not match. Check the 8 digits with the other person and press Pair again (4 tries left).</div>
+</sc-if>
+<sc-if value="{{ enterTimeout }}" hint-placeholder-val="{{ false }}">
+<div style="background:#FDE7E9;border:1px solid #F1BBBF;border-radius:6px;padding:8px 10px;font-size:12px;color:#8A1C14">No answer on port 47200 after 5 s. This is usually a firewall drop, not a wrong code. Ask the other person to check the line under their code.</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isEnterPaired }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;gap:10px"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#0F7B0F"></circle><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#FFFFFF" stroke-width="1.6" fill="none"></path></svg><span style="font-size:16px;font-weight:600">Paired with Branch-05 · v1.0.0</span></div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:12px">
+<span style="color:#5C5C5C">Its fingerprint</span><span><span style="font-family:Consolas,monospace">2B90-44AF-1C7D</span> (should match the one on Branch-05's screen)</span>
+<span style="color:#5C5C5C">Who can start tests</span><span>Both devices</span>
+</div>
+</sc-if>
+
+</div>
+
+<div style="padding:12px 20px;background:#F7F7F7;border-top:1px solid #E5E5E5;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="font-size:12px;color:#5C5C5C">{{ footHint }}</span>
+<div style="flex:1"></div>
+<sc-if value="{{ isShowWaiting }}" hint-placeholder-val="{{ true }}">
+<button>Copy address and code</button>
+<button onClick="{{ startShow }}">New code</button>
+<button onClick="{{ stopShow }}">Stop pairing</button>
+</sc-if>
+<sc-if value="{{ isEnterForm }}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Cancel</a>
+<sc-if value="{{ contacting }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ stopContact }}">Stop</button>
+</sc-if>
+<sc-if value="{{ canPair }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ pair }}" style="background:#005FB8;border-color:#005FB8;color:#FFFFFF">Pair</button>
+</sc-if>
+<sc-if value="{{ cannotPair }}" hint-placeholder-val="{{ true }}">
+<button disabled style="background:#E5E5E5;border-color:#E5E5E5;color:#6E6E6E">Pair</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{ isPaired }}" hint-placeholder-val="{{ false }}">
+<a href="Main.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Done</a>
+<a href="TestModal.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 16px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none">Run Quick check</a>
+</sc-if>
+</div>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"demo":{"editor":"enum","options":["Interactive","Show: wrong try","Enter: wrong code","Enter: firewall timeout"],"default":"Interactive"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 'show', show: 'off', enter: 'form', addr: '', code: '', err: '' };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach((t) => clearTimeout(t)); }
+  later(fn, ms) { this.timers.push(setTimeout(fn, ms)); }
+  renderVals() {
+    const demo = this.props.demo ?? 'Interactive';
+    let { tab, show, enter, err, addr, code } = this.state;
+    if (demo === 'Show: wrong try') { tab = 'show'; show = 'waiting'; }
+    if (demo === 'Enter: wrong code') { tab = 'enter'; enter = 'form'; err = 'wrong'; addr = addr || 'branch05.example.lan'; code = code || '4829 1357'; }
+    if (demo === 'Enter: firewall timeout') { tab = 'enter'; enter = 'form'; err = 'timeout'; addr = addr || 'branch05.example.lan'; code = code || '4829 1375'; }
+    const digits = (code || '').replace(/\D/g, '');
+    const contacting = tab === 'enter' && enter === 'contacting';
+    const valid = addr.trim().length > 0 && digits.length === 8 && !contacting;
+    const tabBase = 'height:38px;border:0;border-radius:0;background:transparent;padding:0 12px;';
+    const on = tabBase + 'font-weight:600;border-bottom:2px solid #005FB8;';
+    const off = tabBase + 'color:#3D3D3D;border-bottom:2px solid transparent;';
+    const isPaired = (tab === 'show' && show === 'paired') || (tab === 'enter' && enter === 'paired');
+    let footHint = '';
+    if (tab === 'show' && show === 'waiting') footHint = 'Only one device can pair with this code.';
+    if (tab === 'enter' && !contacting && !valid) footHint = 'Enter the address and the 8-digit code';
+    if (contacting) footHint = 'Contacting ' + (addr || 'the device') + '…';
+    if (isPaired) footHint = 'Branch-05 now appears on Devices.';
+    return {
+      showSel: tab === 'show' ? 'true' : 'false', enterSel: tab === 'enter' ? 'true' : 'false',
+      showTabStyle: tab === 'show' ? on : off, enterTabStyle: tab === 'enter' ? on : off,
+      toShow: () => this.setState({ tab: 'show' }),
+      toEnter: () => this.setState({ tab: 'enter' }),
+      isShowOff: tab === 'show' && show === 'off',
+      isShowWaiting: tab === 'show' && (show === 'waiting' || show === 'contact'),
+      isShowPaired: tab === 'show' && show === 'paired',
+      waitText: show === 'contact' ? 'Branch-05 (10.50.0.9) is pairing…' : 'Waiting for the other device…',
+      showWrong: demo === 'Show: wrong try',
+      startShow: () => {
+        this.setState({ show: 'waiting' });
+        this.later(() => { if (this.state.show === 'waiting') this.setState({ show: 'contact' }); }, 3000);
+        this.later(() => { if (this.state.show === 'contact') this.setState({ show: 'paired' }); }, 5000);
+      },
+      stopShow: () => this.setState({ show: 'off' }),
+      isEnterForm: tab === 'enter' && enter !== 'paired',
+      isEnterPaired: tab === 'enter' && enter === 'paired',
+      enterWrong: err === 'wrong', enterTimeout: err === 'timeout',
+      addr, code, locked: contacting,
+      setAddr: (e) => this.setState({ addr: e.target.value, err: '' }),
+      setCode: (e) => this.setState({ code: e.target.value, err: '' }),
+      contacting, canPair: valid, cannotPair: !valid && !contacting,
+      pair: () => {
+        this.setState({ enter: 'contacting', err: '' });
+        this.later(() => { if (this.state.enter === 'contacting') this.setState({ enter: 'paired' }); }, 1500);
+      },
+      stopContact: () => this.setState({ enter: 'form' }),
+      isPaired, footHint
+    };
+  }
+}
+</script>
+</body>
+</html>

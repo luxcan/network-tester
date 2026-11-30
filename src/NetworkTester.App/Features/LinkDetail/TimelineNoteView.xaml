@@ -1,0 +1,68 @@
+<UserControl x:Class="NetworkTester.App.Features.LinkDetail.TimelineNoteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:linkDetail="clr-namespace:NetworkTester.App.Features.LinkDetail"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=linkDetail:TimelineNoteViewModel}"
+             Width="{StaticResource Size.Modal.TimelineNote}"
+             AutomationProperties.Name="{Binding Title}">
+  <!-- Timeline note (PRP 19 § 5): one modal adds and edits; editing offers Delete… with an inline confirmation (U-7). -->
+  <controls:ModalFrame x:Name="NoteFrame" Header="{Binding Title}" CloseCommand="{Binding CancelCommand}">
+    <StackPanel>
+      <StackPanel Orientation="Horizontal">
+        <StackPanel>
+          <TextBlock Text="{Binding FromLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="NoteFromField" Text="{Binding FromText, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.DateTime}"
+                   Tag="2026-11-28 09:00" controls:FieldState.IsInvalid="{Binding IsFromInvalid}" AutomationProperties.Name="{Binding FromLabel}" />
+        </StackPanel>
+        <StackPanel Margin="16,0,0,0">
+          <TextBlock Text="{Binding UntilLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="NoteUntilField" Text="{Binding UntilText, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.DateTime}"
+                   Tag="2026-11-28 10:00" controls:FieldState.IsInvalid="{Binding IsUntilInvalid}" AutomationProperties.Name="{Binding UntilLabel}" />
+        </StackPanel>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Text.FieldError}" Text="{Binding FromError}" Margin="0,3,0,0"
+                 Visibility="{Binding FromError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <TextBlock Style="{StaticResource Text.FieldError}" Text="{Binding UntilError}" Margin="0,3,0,0"
+                 Visibility="{Binding UntilError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <TextBlock Text="{Binding NoteLabel}" Style="{StaticResource Text.Small}" Margin="0,12,0,3" />
+      <TextBox x:Name="NoteTextField" Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}" Height="72" AcceptsReturn="True"
+               TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+               controls:FieldState.IsInvalid="{Binding IsNoteInvalid}" AutomationProperties.Name="{Binding NoteLabel}" />
+      <TextBlock Style="{StaticResource Text.FieldError}" Text="{Binding NoteTextError}" Margin="0,3,0,0"
+                 Visibility="{Binding NoteTextError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <controls:InlineNotice x:Name="DeleteNotePanel" Kind="Danger" Margin="0,12,0,0"
+                             Visibility="{Binding IsDeleteConfirmOpen, Converter={StaticResource Converter.BoolToVisibility}}">
+        <TextBlock Text="{Binding DeleteConfirmText}" TextWrapping="Wrap" />
+      </controls:InlineNotice>
+      <controls:InlineNotice Kind="Error" Margin="0,12,0,0" Visibility="{Binding ErrorText, Converter={StaticResource Converter.NullToVisibility}}">
+        <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+      </controls:InlineNotice>
+    </StackPanel>
+    <controls:ModalFrame.Footer>
+      <Grid MinHeight="{StaticResource Size.ControlHeight}">
+        <DockPanel Visibility="{Binding IsDeleteConfirmOpen, Converter={StaticResource Converter.BoolToVisibility.Invert}}">
+          <Button x:Name="DeleteNoteButton" DockPanel.Dock="Left" Style="{StaticResource Button.DangerOutline}" Content="{Binding DeleteLabel}"
+                  Padding="{StaticResource Padding.Button.Footer}" Command="{Binding StartDeleteCommand}" AutomationProperties.Name="Delete note"
+                  Visibility="{Binding IsEditing, Converter={StaticResource Converter.BoolToVisibility}}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CancelNoteButton" Content="{Binding CancelLabel}" Padding="{StaticResource Padding.Button.Footer}"
+                    Command="{Binding CancelNoteCommand}" AutomationProperties.Name="{Binding CancelLabel}" />
+            <Button x:Name="SaveNoteButton" Content="{Binding SaveLabel}" Style="{StaticResource Button.Primary}" Margin="8,0,0,0"
+                    Padding="{StaticResource Padding.Button.Footer}" Command="{Binding SaveCommand}" AutomationProperties.Name="{Binding SaveLabel}" />
+          </StackPanel>
+        </DockPanel>
+        <DockPanel Visibility="{Binding IsDeleteConfirmOpen, Converter={StaticResource Converter.BoolToVisibility}}">
+          <Button x:Name="KeepNoteButton" DockPanel.Dock="Left" Content="{Binding KeepLabel}" Padding="{StaticResource Padding.Button.Footer}"
+                  Command="{Binding KeepNoteCommand}" AutomationProperties.Name="{Binding KeepLabel}" />
+          <Button x:Name="ConfirmDeleteNoteButton" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}"
+                  Content="{Binding ConfirmDeleteLabel}" Padding="{StaticResource Padding.Button.Footer}" Command="{Binding ConfirmDeleteCommand}"
+                  AutomationProperties.Name="{Binding ConfirmDeleteLabel}" />
+        </DockPanel>
+      </Grid>
+    </controls:ModalFrame.Footer>
+  </controls:ModalFrame>
+</UserControl>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Settings, This device</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+input,select{font:inherit;font-size:13px;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF;color:#1B1B1B;width:100%}
+label{font-size:12px;color:#3D3D3D}
+</style>
+</helmet>
+<div style="width:100%;height:800px;display:flex;flex-direction:column;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF">
+
+<div style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+<div style="flex:1"></div>
+<button aria-label="Minimise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#1B1B1B"></path></svg></button>
+<button aria-label="Maximise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="#1B1B1B"></rect></svg></button>
+<a href="CloseApp.dc.html" aria-label="Close" style="height:32px;width:46px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div style="min-height:44px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid #E0E0E0">
+<a href="Main.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Devices</a>
+<a href="Activity.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Activity</a>
+<a href="Settings.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#1B1B1B;font-weight:600;text-decoration:none;border-bottom:2px solid #005FB8">Settings</a>
+<div style="flex:1"></div>
+<button style="background:#005FB8;border-color:#005FB8;color:#FFFFFF">Save</button>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:10px;align-content:start">
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">This device</h2>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-name">Device name (starts as this PC's name, HQ-PC01; rename if you like)</label><input id="s-name" value="HQ"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-addr">Address other devices use (an FQDN is best)</label><input id="s-addr" value="hq.example.lan"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-if">Answer on interface</label><select id="s-if"><option>Ethernet · 10.1.2.3 · 1 Gbit/s</option></select></div>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-cp">Control port (TCP)</label><input id="s-cp" value="47200"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-dp">Data port (TCP + UDP)</label><input id="s-dp" value="47201"></div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#0F7B0F"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Responder listening on 10.1.2.3:47200 since 08:02</div>
+<div style="font-size:12px;color:#5C5C5C">Other devices can test this one only while Network Tester is open here.</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">Pairing</h2>
+<div style="font-size:12px;color:#3D3D3D">Pairing is off. It opens for 10 minutes only when someone shows a code, and closes after 5 wrong tries.</div>
+<div style="display:flex;align-items:center;gap:6px;font-size:12px;color:#0F7B0F"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Listening on ports 47200–47201</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="PairModal.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Show a code</a><a href="PairModal.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Enter a code</a></div>
+<div style="font-size:12px;color:#5C5C5C">The same Pair device button is on the Devices tab.</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">Clock</h2>
+<div style="display:flex;align-items:center;gap:6px;color:#0F7B0F;font-weight:600"><span style="width:8px;height:8px;border-radius:4px;background:#0F7B0F"></span>Synced ±0.8 ms</div>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px">
+<span style="color:#5C5C5C">Windows source</span><span>time.example.lan</span>
+<span style="color:#5C5C5C">Last sync</span><span>09:31 (6 min ago)</span>
+<span style="color:#5C5C5C">App's own check</span><span>+0.3 ms ±0.5 ms at 09:30</span>
+<span style="color:#5C5C5C">Cross-check with peers</span><span>Consistent with 2 of 2 reachable devices</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="s-ntp">Time server to check against</label><input id="s-ntp" value="time.example.lan (from Windows)"></div>
+<button style="align-self:flex-start">Check now</button>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">Limits for tests against this device</h2>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+<div style="display:flex;flex-direction:column;gap:3px"><label for="l-rate">Max throughput rate</label><input id="l-rate" value="Up to the link speed (100 Mbit/s if not set)"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="l-dur">Max duration per direction</label><input id="l-dur" value="1 hour"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="l-str">Max streams</label><input id="l-str" value="4"></div>
+<div style="display:flex;flex-direction:column;gap:3px"><label for="l-hr">Heavy tests per hour</label><input id="l-hr" value="6"></div>
+</div>
+<div style="font-size:12px;color:#5C5C5C">This device enforces these limits itself. Per-device throughput limits are in each device's Edit.</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">Firewall</h2>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px">
+<span style="color:#5C5C5C">Managed by</span><span>Windows Defender Firewall</span>
+<span style="color:#5C5C5C">Reachable</span><span style="color:#0F7B0F">Yes · Branch-02 reached ports 47200–47201 at 09:31</span>
+</div>
+<div style="font-size:12px;color:#5C5C5C">Network Tester never adds or changes firewall rules. If other devices cannot reach this one, send the ports list to your IT team. When a product such as Symantec Endpoint Protection manages the firewall, it is named here.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button>Check reachability</button><button>Ports to open (for IT)</button></div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px">
+<h2 style="margin:0;font-size:14px">Self-test and storage</h2>
+<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px">
+<span style="color:#5C5C5C">Instrument floor</span><span>RTT ±0.05 ms · scheduling p99 0.08 ms</span>
+<span style="color:#5C5C5C">This PC can send</span><span>2.3 Gbit/s (upper bound)</span>
+<span style="color:#5C5C5C">Last self-test</span><span>Today 08:03 · all green</span>
+<span style="color:#5C5C5C">Data</span><span>data\networktester.db, next to the app</span>
+<span style="color:#5C5C5C">Disk used</span><span>312 MB of 5 GB budget</span>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button>Run self-test</button><button style="color:#A3261A;border-color:#E3A6AB">Remove from this PC…</button></div>
+<div style="font-size:12px;color:#5C5C5C">Remove from this PC deletes any Windows Firewall rules that point at this NetworkTester.exe, including ones Windows created from its own prompt (asks for administrator approval once). After that, deleting this folder leaves nothing behind.</div>
+</section>
+
+</div>
+
+<div style="min-height:26px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0 12px;background:#EBEEF2;border-top:1px solid #E0E0E0;font-size:12px;color:#3D3D3D">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Responder listening on 10.1.2.3:47200 since 08:02</span>
+<span>This device: HQ</span>
+<span>Clock: synced ±0.8 ms</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

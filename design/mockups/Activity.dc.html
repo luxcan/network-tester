@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Activity</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+input,select{font:inherit;font-size:13px;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #D1D1D1;border-bottom-color:#8A8A8A;border-radius:4px;background:#FFFFFF;color:#1B1B1B}
+label{font-size:12px;color:#3D3D3D}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;text-align:left;color:#5C5C5C;font-size:12px;padding:7px 10px;border-bottom:1px solid #E0E0E0;background:#FAFAFA;white-space:nowrap}
+td{padding:0 10px;height:32px;border-bottom:1px solid #EDEDED;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:100%;height:800px;display:flex;flex-direction:column;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF">
+
+<div style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+<div style="flex:1"></div>
+<button aria-label="Minimise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#1B1B1B"></path></svg></button>
+<button aria-label="Maximise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="#1B1B1B"></rect></svg></button>
+<a href="CloseApp.dc.html" aria-label="Close" style="height:32px;width:46px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div style="min-height:44px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid #E0E0E0">
+<a href="Main.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Devices</a>
+<a href="Activity.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#1B1B1B;font-weight:600;text-decoration:none;border-bottom:2px solid #005FB8">Activity</a>
+<a href="Settings.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Settings</a>
+<div style="flex:1"></div>
+<label for="f-device" style="margin-left:8px">Device</label><select id="f-device"><option>All devices</option></select>
+<label for="f-kind" style="margin-left:8px">Kind</label><select id="f-kind"><option>All events</option></select>
+<label for="f-when" style="margin-left:8px">When</label><select id="f-when"><option>Last 7 days</option></select>
+<button>Export CSV</button>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:12px">
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;overflow-x:auto">
+<table>
+<thead><tr><th>Time</th><th>Event</th><th>Devices</th><th>Started by</th><th>Granted</th><th style="text-align:right">Volume</th><th>Outcome</th></tr></thead>
+<tbody>
+<tr><td>Today 09:12</td><td><a href="RunDetail.dc.html">Commission link</a></td><td>HQ ↔ Branch-02</td><td>a.lee on HQ</td><td>400 Mbit/s · 10 s each way · 4 streams</td><td style="text-align:right">1.0 GB</td><td>Completed</td></tr>
+<tr><td>Today 08:55</td><td><a href="RunDetail.dc.html">Quick check</a></td><td>HQ ↔ Branch-02</td><td>a.lee on HQ</td><td>20 pps · 30 s</td><td style="text-align:right">0.1 MB</td><td><span style="color:#9D5D00">Stopped by a.lee at 0:14 · partial</span></td></tr>
+<tr><td>Today 08:40</td><td>App closed</td><td>DR-Site</td><td>—</td><td>—</td><td style="text-align:right">—</td><td style="color:#5C5C5C">Not running (app closed)</td></tr>
+<tr><td>Today 08:05</td><td>Refused connections</td><td>from 203.0.113.7</td><td>not a paired device</td><td>—</td><td style="text-align:right">—</td><td><span style="color:#C42B1C">14 refused in 5 min, dropped silently</span></td></tr>
+<tr><td>Yesterday 17:40</td><td><a href="RunDetail.dc.html">Throughput</a></td><td>HQ ↔ Branch-02</td><td>r.singh on Branch-02</td><td>Asked 800 Mbit/s, granted 400 Mbit/s · 20 s</td><td style="text-align:right">2.0 GB</td><td>Completed</td></tr>
+<tr><td>Yesterday 15:02</td><td>Limits changed</td><td>HQ</td><td>a.lee</td><td>Heavy tests per hour 4 → 6</td><td style="text-align:right">—</td><td>Saved</td></tr>
+<tr><td>Yesterday 14:31</td><td>Paired</td><td>HQ ↔ Branch-03</td><td>a.lee</td><td>Fingerprint 2B90-44AF-1C7D</td><td style="text-align:right">—</td><td>Paired</td></tr>
+<tr><td>26 Nov 10:15</td><td>Revoked</td><td>Branch-06</td><td>a.lee</td><td>Identity added to deny list</td><td style="text-align:right">—</td><td>Revoked</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div style="min-height:26px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0 12px;background:#EBEEF2;border-top:1px solid #E0E0E0;font-size:12px;color:#3D3D3D">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Responder listening on 10.1.2.3:47200 since 08:02</span>
+<span>This device: HQ</span>
+<span>Clock: synced ±0.8 ms</span>
+<div style="flex:1"></div>
+<a href="Settings.dc.html">Settings › This device</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

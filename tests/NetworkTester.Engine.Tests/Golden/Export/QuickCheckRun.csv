@@ -1,0 +1,11 @@
+run_id,record,timestamp_utc,device,from_device,to_device,seq,size_class,payload_bytes,status,lost,late,warmup,rtt_ms,raw_rtt_ms,turnaround_ms,under_load,second,sent,received,rtt_min_ms,rtt_p50_ms,rtt_max_ms,attempt,connect_ms,connect_outcome,syn_retransmitted,received_bytes,goodput_mbps,omit,stream,mtu_size_bytes,mtu_try,mtu_acked,mtu_local_message_size,cpu_total_pct,busiest_core_pct,own_cpu_pct,nic_name,nic_speed_bps,full_duplex,in_mbps,out_mbps,other_traffic_mbps,nic_errors,nic_discards,udp_receive_drops,tcp_retransmit_pct,connection,wifi_signal_pct,vpn_adapter_in_path,clock
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.000000Z,HQ,HQ,Branch-02,0,small,72,received,0,0,1,12.480,12.500,0.020,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.100000Z,HQ,HQ,Branch-02,1,small,72,received,0,0,0,12.380,12.400,0.020,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.200000Z,HQ,HQ,Branch-02,2,large,1300,received,0,0,0,13.075,13.100,0.025,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.300000Z,HQ,HQ,Branch-02,3,small,72,lost,1,0,0,,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.400000Z,HQ,HQ,Branch-02,4,small,72,late,0,1,0,1249.980,1250.000,0.020,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,echo,2026-11-28T01:12:03.500000Z,HQ,HQ,Branch-02,5,small,72,in_flight_at_stop,0,0,0,,,,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,connect,2026-11-28T01:12:31.000000Z,HQ,HQ,Branch-02,,,,,,,,,,,,,,,,,,1,11.200,connected,0,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,connect,2026-11-28T01:12:31.000000Z,HQ,HQ,Branch-02,,,,,,,,,,,,,,,,,,2,,timed_out,1,,,,,,,,,,,,,,,,,,,,,,,,,
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,host,2026-11-28T01:12:03.000000Z,HQ,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18.500,31.250,6.000,Ethernet,1000000000,1,12.000,401.000,3.000,0,0,0,0.010,wired,,0,Synced ±0.8 ms
+aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee,host,2026-11-28T01:12:03.000000Z,Branch-02,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,18.500,31.250,6.000,"Wi-Fi, ""office""",1000000000,1,12.000,401.000,3.000,0,0,0,0.010,wi_fi,72,0,Synced ±0.8 ms

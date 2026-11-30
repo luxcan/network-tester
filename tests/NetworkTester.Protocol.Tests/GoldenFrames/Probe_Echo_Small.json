@@ -1,0 +1,18 @@
+{
+  "length": 72,
+  "magic": "4E544531",
+  "version": 1,
+  "flags": "IsReply",
+  "type": "Echo",
+  "token": "33333333333333333333333333333333",
+  "seq": "0x89ABCDEF",
+  "ttl": 60,
+  "tos": 184,
+  "sendNs": 1234567890123,
+  "turnaroundNs": 45000,
+  "responderReceiveNs": 987654321000,
+  "probeMac": "33FDB7A551183485",
+  "echoMac": "0346C476EF5666A4",
+  "paddingBytes": 0,
+  "paddingFill": "none"
+}

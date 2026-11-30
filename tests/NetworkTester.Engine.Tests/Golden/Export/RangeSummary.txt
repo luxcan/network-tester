@@ -1,0 +1,9 @@
+Network Tester · Link HQ ↔ Branch-02 · continuous monitoring
+Time: 2026-11-28 01:12:03–02:12:03 UTC · HQ 09:12–10:12 (UTC+08:00) · Branch-02 09:12–10:12 (UTC+08:00)
+Measured from HQ · 10 pps · 72 B
+Latency (small probes): RTT p50 12.4 ms · min 11.9 · p95 14.1 · p99 18.9 ms
+Loss: 0.00 % (0 of 36,000) · HQ → Branch-02 0 · Branch-02 → HQ 0
+Jitter: 0.9 ms (mean) · Delay spread 7.0 ms
+Gaps: app closed at DR-Site 09:40–10:05 (HQ time)
+Runs in this range: 1
+- Today 09:32 Commission link · Completed

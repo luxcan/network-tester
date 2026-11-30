@@ -1,0 +1,112 @@
+<UserControl x:Class="NetworkTester.App.Features.EditDevice.EditDeviceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:editDevice="clr-namespace:NetworkTester.App.Features.EditDevice"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=editDevice:EditDeviceViewModel}"
+             Width="{StaticResource Size.Modal.EditDevice}" MaxHeight="{StaticResource Size.Modal.EditDevice.MaxHeight}"
+             AutomationProperties.Name="{Binding Title}">
+  <!-- Esc closes the Revoke panel first (U-7); with the panel shut the command cannot run and the shell's Esc cancels. -->
+  <UserControl.InputBindings>
+    <KeyBinding Key="Escape" Command="{Binding KeepPeerCommand}" />
+  </UserControl.InputBindings>
+
+  <!-- DeviceModal.dc.html: two sections, the inline Revoke panel, then the footer. -->
+  <controls:ModalFrame x:Name="EditFrame" Header="{Binding Title}" CloseCommand="{Binding CloseModalCommand}"
+                       BodyPadding="{StaticResource Padding.EditDeviceBody}">
+    <StackPanel>
+      <StackPanel x:Name="ConnectionSection" Margin="0,0,0,14">
+        <TextBlock Style="{StaticResource Text.SectionAccent}" Text="{Binding ConnectionHeading}" Margin="0,0,0,8" />
+        <TextBlock Text="{Binding AddressLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+        <TextBox x:Name="AddressField" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.Address}"
+                 HorizontalAlignment="Left" IsReadOnly="{Binding AreFieldsReadOnly}"
+                 controls:FieldState.IsInvalid="{Binding IsAddressInvalid}" AutomationProperties.Name="{Binding AddressLabel}" />
+        <TextBlock x:Name="AddressError" Style="{StaticResource Text.FieldError}" Text="{Binding AddressError}" Margin="0,3,0,0"
+                   Visibility="{Binding AddressError, Converter={StaticResource Converter.NullToVisibility}}" />
+        <controls:KeyValueGrid ColumnGap="16" RowGap="4" Margin="0,8,0,0" TextElement.FontSize="{StaticResource Font.Size.Small}">
+          <TextBlock Text="Name" Foreground="{StaticResource Brush.TextMuted}" />
+          <TextBlock x:Name="NameValue" Text="{Binding NameText}" TextWrapping="Wrap" />
+          <TextBlock Text="Paired" Foreground="{StaticResource Brush.TextMuted}" />
+          <TextBlock x:Name="PairedValue" TextWrapping="Wrap">
+            <Run Text="{Binding PairedText, Mode=OneWay}" /><Run Text="{Binding FingerprintText, Mode=OneWay}" FontFamily="{StaticResource Font.Mono}" />
+          </TextBlock>
+          <TextBlock Text="Version" Foreground="{StaticResource Brush.TextMuted}" />
+          <TextBlock x:Name="VersionValue" Text="{Binding VersionText}" TextWrapping="Wrap" />
+          <TextBlock Text="Who can start tests" Foreground="{StaticResource Brush.TextMuted}" />
+          <TextBlock x:Name="WhoCanStartValue" Text="{Binding WhoCanStartText}" TextWrapping="Wrap" />
+        </controls:KeyValueGrid>
+        <TextBlock x:Name="RevokedLine" Style="{StaticResource Text.Muted}" Text="{Binding RevokedText}" Margin="0,8,0,0"
+                   Visibility="{Binding RevokedText, Converter={StaticResource Converter.NullToVisibility}}" />
+      </StackPanel>
+
+      <Border x:Name="TestsSection" BorderBrush="{StaticResource Brush.BorderRow}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Text.SectionAccent}" Text="{Binding TestsHeading}" Margin="0,0,0,10" />
+          <TextBlock Text="{Binding LinkSpeedLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <StackPanel Orientation="Horizontal">
+            <TextBox x:Name="LinkSpeedField" Width="{StaticResource Size.Field.LinkSpeed}" InputScope="Number"
+                     Text="{Binding LinkSpeedText, UpdateSourceTrigger=PropertyChanged}"
+                     IsReadOnly="{Binding AreFieldsReadOnly}"
+                     controls:FieldState.IsInvalid="{Binding IsLinkSpeedInvalid}" AutomationProperties.Name="{Binding LinkSpeedLabel}" />
+            <TextBlock Text="{Binding LinkSpeedUnit}" VerticalAlignment="Center" Margin="8,0,0,0" />
+          </StackPanel>
+          <TextBlock x:Name="LinkSpeedError" Style="{StaticResource Text.FieldError}" Text="{Binding LinkSpeedError}" Margin="0,3,0,0"
+                     Visibility="{Binding LinkSpeedError, Converter={StaticResource Converter.NullToVisibility}}" />
+          <TextBlock x:Name="LinkSpeedHelp" Style="{StaticResource Text.Muted}" Text="{Binding LinkSpeedHelp}" TextWrapping="Wrap" Margin="0,6,0,10" />
+          <CheckBox x:Name="MonitoringBox" Content="{Binding MonitoringLabel}" IsChecked="{Binding MonitoringEnabled}" IsEnabled="{Binding IsEditable}"
+                    AutomationProperties.Name="{Binding MonitoringLabel}" Margin="0,0,0,10" />
+          <CheckBox x:Name="AllowThroughputBox" Content="{Binding AllowThroughputLabel}" IsChecked="{Binding AllowThroughput}"
+                    IsEnabled="{Binding IsEditable}" AutomationProperties.Name="{Binding AllowThroughputLabel}" Margin="0,0,0,10" />
+          <CheckBox x:Name="MeteredBox" Content="{Binding MeteredLabel}" IsChecked="{Binding Metered}" IsEnabled="{Binding IsEditable}"
+                    AutomationProperties.Name="{Binding MeteredLabel}" />
+        </StackPanel>
+      </Border>
+
+      <controls:InlineNotice x:Name="RevokePanel" Kind="Danger" Padding="12" Margin="0,14,0,0"
+                             Visibility="{Binding IsRevokePanelOpen, Converter={StaticResource Converter.BoolToVisibility}}">
+        <StackPanel>
+          <TextBlock x:Name="RevokeTitle" Text="{Binding RevokeTitle}" FontSize="{StaticResource Font.Size.Body}" FontWeight="SemiBold"
+                     Foreground="{StaticResource Brush.Red.Text}" Margin="0,0,0,8" />
+          <TextBlock x:Name="RevokeText" Text="{Binding RevokeText}" TextWrapping="Wrap" Foreground="{StaticResource Brush.TextSecondary}"
+                     LineHeight="{StaticResource Font.LineHeight.Small}" Margin="0,0,0,8" />
+          <TextBlock Text="{Binding ConfirmLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+          <TextBox x:Name="ConfirmField" Text="{Binding ConfirmText, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.Confirm}"
+                   HorizontalAlignment="Left" AutomationProperties.Name="{Binding ConfirmLabel}" IsVisibleChanged="OnConfirmFieldVisibleChanged" />
+        </StackPanel>
+      </controls:InlineNotice>
+
+      <controls:InlineNotice x:Name="EditErrorNotice" Kind="Error" Margin="0,14,0,0"
+                             Visibility="{Binding ErrorText, Converter={StaticResource Converter.NullToVisibility}}">
+        <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+      </controls:InlineNotice>
+    </StackPanel>
+
+    <controls:ModalFrame.Footer>
+      <Grid MinHeight="{StaticResource Size.ControlHeight}">
+        <DockPanel Visibility="{Binding IsRevokePanelOpen, Converter={StaticResource Converter.BoolToVisibility.Invert}}">
+          <Button x:Name="StartRevokeButton" DockPanel.Dock="Left" Style="{StaticResource Button.DangerOutline}" Content="{Binding StartRevokeLabel}"
+                  Padding="{StaticResource Padding.Button.Footer}" Command="{Binding StartRevokeCommand}"
+                  AutomationProperties.Name="{Binding StartRevokeLabel}"
+                  Visibility="{Binding IsStartRevokeVisible, Converter={StaticResource Converter.BoolToVisibility}}" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="CancelButton" Content="{Binding CancelLabel}" Padding="{StaticResource Padding.Button.Footer}" Margin="8,0,0,0"
+                    Command="{Binding CancelEditCommand}" AutomationProperties.Name="{Binding CancelLabel}" />
+            <Button x:Name="SaveButton" Content="{Binding SaveLabel}" Style="{StaticResource Button.Primary}" Padding="{StaticResource Padding.Button.Footer}"
+                    Margin="8,0,0,0" IsDefault="True" Command="{Binding SaveCommand}" AutomationProperties.Name="{Binding SaveLabel}"
+                    Visibility="{Binding IsSaveVisible, Converter={StaticResource Converter.BoolToVisibility}}" />
+          </StackPanel>
+        </DockPanel>
+        <DockPanel Visibility="{Binding IsRevokePanelOpen, Converter={StaticResource Converter.BoolToVisibility}}">
+          <Button x:Name="KeepButton" DockPanel.Dock="Left" Content="{Binding KeepLabel}" Padding="{StaticResource Padding.Button.Footer}"
+                  Command="{Binding KeepPeerCommand}" AutomationProperties.Name="{Binding KeepLabel}" />
+          <Button x:Name="RevokeButton" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}" Content="{Binding RevokeButtonLabel}"
+                  Padding="{StaticResource Padding.Button.Footer}" Command="{Binding RevokeCommand}"
+                  AutomationProperties.Name="{Binding RevokeButtonLabel}" />
+        </DockPanel>
+      </Grid>
+    </controls:ModalFrame.Footer>
+  </controls:ModalFrame>
+</UserControl>

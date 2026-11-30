@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – Link detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;text-align:left;color:#5C5C5C;font-size:12px;padding:7px 10px;border-bottom:1px solid #E0E0E0;background:#FAFAFA;white-space:nowrap}
+td{padding:0 10px;height:32px;border-bottom:1px solid #EDEDED;white-space:nowrap}
+</style>
+</helmet>
+<div style="width:100%;height:800px;display:flex;flex-direction:column;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF">
+
+<div style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+<div style="flex:1"></div>
+<button aria-label="Minimise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#1B1B1B"></path></svg></button>
+<button aria-label="Maximise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="#1B1B1B"></rect></svg></button>
+<a href="CloseApp.dc.html" aria-label="Close" style="height:32px;width:46px;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></a>
+</div>
+
+<div style="min-height:44px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid #E0E0E0">
+<a href="Main.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#1B1B1B;font-weight:600;text-decoration:none;border-bottom:2px solid #005FB8">Devices</a>
+<a href="Activity.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Activity</a>
+<a href="Settings.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Settings</a>
+<span style="margin-left:12px;color:#5C5C5C"><a href="Main.dc.html">Devices</a> › <span style="color:#1B1B1B;font-weight:600">Branch-02</span></span>
+<div style="flex:1"></div>
+<div role="group" aria-label="Time range" style="display:inline-flex;border:1px solid #D1D1D1;border-radius:4px;overflow:hidden;background:#FBFBFB">
+<button style="border:0;border-radius:0;background:#005FB8;color:#FFFFFF">1 h</button>
+<button style="border:0;border-radius:0;border-left:1px solid #D1D1D1">24 h</button>
+<button style="border:0;border-radius:0;border-left:1px solid #D1D1D1">7 d</button>
+<button style="border:0;border-radius:0;border-left:1px solid #D1D1D1">30 d</button>
+<button style="border:0;border-radius:0;border-left:1px solid #D1D1D1">Custom…</button>
+</div>
+<a href="DeviceModal.dc.html" style="height:30px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Edit device</a>
+<button>Export CSV</button>
+<button>Copy summary</button>
+<a href="TestModal.dc.html" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5l7 4.5-7 4.5z" fill="#FFFFFF"></path></svg>Run test</a>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px">
+
+<div style="display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));gap:8px">
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<div style="font-size:12px;color:#5C5C5C">RTT p50 · last hour</div>
+<div style="font-size:22px;font-weight:600;line-height:30px">12.4 ms</div>
+<div style="font-size:12px;color:#3D3D3D">min 11.9 · p95 14.1 · p99 18.9</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<div style="font-size:12px;color:#5C5C5C">Loss</div>
+<div style="font-size:22px;font-weight:600;line-height:30px">0.00 %</div>
+<div style="font-size:12px;color:#3D3D3D">0 of 36,000 · HQ → B 0 · B → HQ 0</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<div style="font-size:12px;color:#5C5C5C">RTT jitter</div>
+<div style="font-size:22px;font-weight:600;line-height:30px">0.9 ms</div>
+<div style="font-size:12px;color:#3D3D3D">Delay spread 6.5 ms</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<div style="font-size:12px;color:#5C5C5C">Delay variation by direction</div>
+<div style="font-size:15px;font-weight:600;line-height:22px">HQ → B +0.3 ms</div>
+<div style="font-size:15px;font-weight:600;line-height:22px">B → HQ +0.2 ms</div>
+</div>
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px">
+<div style="font-size:12px;color:#5C5C5C">Last throughput · 09:12</div>
+<div style="font-size:15px;font-weight:600;line-height:22px">HQ → B 482 Mbit/s</div>
+<div style="font-size:15px;font-weight:600;line-height:22px">B → HQ 471 Mbit/s</div>
+</div>
+</div>
+
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<span style="font-weight:600">Round-trip time, HQ ↔ Branch-02</span>
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:2px;background:#005FB8"></span>p50 per minute</span>
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:8px;background:#CFE2F6"></span>p5–p95</span>
+<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#3D3D3D"><span style="width:14px;height:8px;background:#F1E6D6"></span>under load (excluded from baseline)</span>
+<div style="flex:1"></div>
+<span style="font-size:12px;color:#5C5C5C">Measured from HQ · 10 pps · 72 B</span>
+</div>
+<div style="display:flex;gap:6px">
+<div style="width:36px;flex:none;height:200px;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;color:#5C5C5C;text-align:right"><span>25 ms</span><span>12.5</span><span>0</span></div>
+<svg role="img" aria-label="RTT over the last hour: steady around 12.4 ms with one spike to 14.8 ms at 08:57" viewBox="0 0 1200 200" preserveAspectRatio="none" style="flex:1;height:200px;display:block">
+<path d="M0 0H1200M0 100H1200M0 200H1200" stroke="#EDEDED" vector-effect="non-scaling-stroke"></path>
+<rect x="1000" y="0" width="40" height="200" fill="#F1E6D6"></rect>
+<polygon points="0,87 400,87 440,80 480,70 520,82 560,87 1200,87 1200,106 0,106" fill="#CFE2F6"></polygon>
+<polyline points="0,101.6 40,100 80,100.8 120,99.2 160,102.4 200,100.8 240,95.2 280,100 320,100.8 360,101.6 400,99.2 440,81.6 480,94.4 520,100 560,100.8 600,101.6 640,100 680,99.2 720,100.8 760,101.6 800,100.8 840,98.4 880,100 920,100.8 960,99.2 1000,101.6 1040,100.8 1080,100 1120,100.8 1160,99.2 1200,100.8" fill="none" stroke="#005FB8" stroke-width="2" vector-effect="non-scaling-stroke"></polyline>
+</svg>
+</div>
+<div style="display:flex;justify-content:space-between;font-size:11px;color:#5C5C5C;padding-left:42px"><span>08:30</span><span>08:45</span><span>09:00</span><span>09:15</span><span>09:30</span></div>
+</div>
+
+<div style="background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;overflow-x:auto">
+<div style="padding:8px 12px;font-weight:600;border-bottom:1px solid #E0E0E0">Runs</div>
+<table>
+<thead><tr><th>Started</th><th>Profile</th><th>Summary</th><th>Trust</th><th>Started by</th><th>Outcome</th><th></th></tr></thead>
+<tbody>
+<tr><td>Today 09:12</td><td>Commission link</td><td>12.4 ms p50 · 0 % loss · 482 / 471 Mbit/s · +6 ms under load</td><td><span style="color:#0F7B0F">All green</span></td><td>a.lee (reported by HQ)</td><td>Completed</td><td><a href="RunDetail.dc.html">Open</a></td></tr>
+<tr><td>Today 08:55</td><td>Quick check</td><td>12.6 ms p50 · 0 % loss · 14 of 30 s</td><td><span style="color:#0F7B0F">All green</span></td><td>a.lee (reported by HQ)</td><td><span style="color:#9D5D00">Stopped by a.lee at 0:14 · partial</span></td><td><a href="RunDetail.dc.html">Open</a></td></tr>
+<tr><td>Yesterday 17:40</td><td>Throughput</td><td>HQ → B 402 Mbit/s · B → HQ 469 Mbit/s</td><td><span style="color:#9D5D00">Sender CPU-bound (one core 97 %)</span></td><td>r.singh (reported by Branch-02)</td><td>Completed</td><td><a href="RunDetail.dc.html">Open</a></td></tr>
+</tbody>
+</table>
+</div>
+
+</div>
+
+<div style="min-height:26px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0 12px;background:#EBEEF2;border-top:1px solid #E0E0E0;font-size:12px;color:#3D3D3D">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Responder listening on 10.1.2.3:47200 since 08:02</span>
+<span>This device: HQ</span>
+<span>Clock: synced ±0.8 ms</span>
+<div style="flex:1"></div>
+<a href="Settings.dc.html">Settings › This device</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

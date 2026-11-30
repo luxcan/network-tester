@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Network Tester – First launch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:13px;color:#1B1B1B}
+a{color:#005FB8}a:hover{color:#003E92}
+button{font:inherit;font-size:13px;height:30px;padding:0 12px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;display:inline-flex;align-items:center;gap:6px}
+a:focus-visible,button:focus-visible{outline:2px solid #005FB8;outline-offset:1px}
+</style>
+</helmet>
+<div style="width:100%;height:800px;display:flex;flex-direction:column;background:#F3F3F3;box-sizing:border-box;border:1px solid #CFCFCF">
+
+<div style="height:32px;flex:none;display:flex;align-items:center;gap:10px;padding-left:12px;background:#EBEEF2">
+<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="2.5" fill="#005FB8"></circle><circle cx="12.5" cy="8" r="2.5" fill="#005FB8"></circle><path d="M6 8h4" stroke="#005FB8" stroke-width="1.5"></path></svg>
+<span style="font-size:12px">Network Tester</span>
+<div style="flex:1"></div>
+<button aria-label="Minimise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="#1B1B1B"></path></svg></button>
+<button aria-label="Maximise" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="#1B1B1B"></rect></svg></button>
+<button aria-label="Close" style="height:32px;width:46px;border:0;border-radius:0;background:transparent;justify-content:center;padding:0"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="#1B1B1B"></path></svg></button>
+</div>
+
+<div style="min-height:44px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0 12px;border-bottom:1px solid #E0E0E0">
+<a href="FirstLaunch.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#1B1B1B;font-weight:600;text-decoration:none;border-bottom:2px solid #005FB8">Devices</a>
+<a href="Activity.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Activity</a>
+<a href="Settings.dc.html" style="height:42px;display:flex;align-items:center;padding:0 12px;color:#3D3D3D;text-decoration:none;border-bottom:2px solid transparent">Settings</a>
+<div style="flex:1"></div>
+<a href="PairModal.dc.html" style="height:30px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M2 7h10" stroke="#FFFFFF" stroke-width="1.3"></path></svg>Pair device</a>
+<button>Run self-test</button>
+</div>
+
+<div style="flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:12px;color:#3D3D3D;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>This device: <b>BRANCH-05-PC</b> · listening on 10.50.0.9:47200 · firewall: Windows Defender</span>
+<a href="Settings.dc.html">Change in Settings</a>
+</div>
+<div style="flex:1;background:#FFFFFF;border:1px solid #E0E0E0;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:24px">
+<div style="max-width:560px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center">
+<svg width="56" height="32" viewBox="0 0 56 32" aria-hidden="true"><circle cx="10" cy="16" r="8" fill="none" stroke="#005FB8" stroke-width="2"></circle><circle cx="46" cy="16" r="8" fill="none" stroke="#005FB8" stroke-width="2"></circle><path d="M20 16h16" stroke="#005FB8" stroke-width="2" stroke-dasharray="3 3"></path></svg>
+<h1 style="margin:0;font-size:20px;font-weight:600">No devices paired yet</h1>
+<p style="margin:0;line-height:20px;color:#3D3D3D">Pairing takes two people, one at each device, usually on a phone call. One person shows a code, the other enters it.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+<a href="PairModal.dc.html" style="height:36px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid #005FB8;border-radius:4px;background:#005FB8;color:#FFFFFF;text-decoration:none">Show a code</a>
+<a href="PairModal.dc.html" style="height:36px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid #D1D1D1;border-radius:4px;background:#FBFBFB;color:#1B1B1B;text-decoration:none">Enter a code</a>
+</div>
+<p style="margin:0;font-size:12px;color:#5C5C5C">Tests are chosen later, when you press Run test on a paired device.</p>
+</div>
+</div>
+</div>
+
+<div style="min-height:26px;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:0 12px;background:#EBEEF2;border-top:1px solid #E0E0E0;font-size:12px;color:#3D3D3D">
+<span style="display:inline-flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:4px;background:#0F7B0F"></span>Listening on 10.50.0.9:47200</span>
+<span>This device: BRANCH-05-PC</span>
+<span>Clock: synced ±1.0 ms</span>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

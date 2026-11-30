@@ -1,0 +1,25 @@
+{
+  "type": "TestRequest",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 5,
+  "body": {
+    "phase": "findMtu",
+    "spec": {
+      "$kind": "pathMtu",
+      "direction": "responderToInitiator",
+      "addressFamily": "ipv4",
+      "floorBytes": 548,
+      "ceilingBytes": 8972,
+      "triesPerSize": 3,
+      "perTryTimeout": 300000000
+    },
+    "profile": "commissionLink",
+    "requestedBy": {
+      "userName": "a.lee",
+      "deviceName": "HQ"
+    },
+    "preflight": false,
+    "runStartedUtc": "2026-01-02T03:04:05.0000000Z"
+  }
+}

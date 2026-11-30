@@ -1,0 +1,41 @@
+<Project>
+
+  <!-- ===== Product identity. The version is THE USER'S knob: agents never change <Version> (CLAUDE.md). ===== -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Product>Network Tester</Product>
+    <Company>Network Tester</Company>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- IDE0005=error needs the documentation file (roslyn#41640); CS1591 must then be muted. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!-- CA1707 forbids underscores; the house test name is Method_Condition_Expectation (PRP 22). -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <!-- "No trace" + "never DateTime.Now", enforced at compile time for shipping code only (CLAUDE.md § Portability). -->
+  <PropertyGroup>
+    <!-- Anchored to this file's folder, so a "src" segment above the repo root never counts. -->
+    <IsShippingProject Condition="$([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)').StartsWith('$(MSBuildThisFileDirectory)src\', StringComparison.OrdinalIgnoreCase))">true</IsShippingProject>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsShippingProject)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+
+</Project>

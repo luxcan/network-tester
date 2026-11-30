@@ -1,0 +1,40 @@
+<UserControl x:Class="NetworkTester.App.Features.LinkDetail.CustomRangeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:linkDetail="clr-namespace:NetworkTester.App.Features.LinkDetail"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=linkDetail:CustomRangeViewModel}"
+             Width="{StaticResource Size.Modal.CustomRange}"
+             AutomationProperties.Name="{Binding Title}">
+  <!-- Custom range (PRP 19 § 5): From / To in local time; Show only when both are valid. -->
+  <controls:ModalFrame x:Name="CustomRangeFrame" Header="{Binding Title}" CloseCommand="{Binding CancelCommand}">
+    <StackPanel>
+      <TextBlock Text="{Binding FromLabel}" Style="{StaticResource Text.Small}" Margin="0,0,0,3" />
+      <TextBox x:Name="FromField" Text="{Binding FromText, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.DateTime}"
+               HorizontalAlignment="Left" Tag="2026-11-28 09:00"
+               controls:FieldState.IsInvalid="{Binding IsFromInvalid}"
+               AutomationProperties.Name="{Binding FromLabel}" />
+      <TextBlock x:Name="FromErrorText" Style="{StaticResource Text.FieldError}" Text="{Binding FromError}" Margin="0,3,0,0"
+                 Visibility="{Binding FromError, Converter={StaticResource Converter.NullToVisibility}}" />
+      <TextBlock Text="{Binding ToLabel}" Style="{StaticResource Text.Small}" Margin="0,12,0,3" />
+      <TextBox x:Name="ToField" Text="{Binding ToText, UpdateSourceTrigger=PropertyChanged}" Width="{StaticResource Size.Field.DateTime}"
+               HorizontalAlignment="Left" Tag="2026-11-28 10:00"
+               controls:FieldState.IsInvalid="{Binding IsToInvalid}"
+               AutomationProperties.Name="{Binding ToLabel}" />
+      <TextBlock x:Name="ToErrorText" Style="{StaticResource Text.FieldError}" Text="{Binding ToError}" Margin="0,3,0,0"
+                 Visibility="{Binding ToError, Converter={StaticResource Converter.NullToVisibility}}" />
+    </StackPanel>
+    <controls:ModalFrame.Footer>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="CancelRangeButton" Content="{Binding CancelLabel}" Padding="{StaticResource Padding.Button.Footer}"
+                Command="{Binding CancelRangeCommand}" AutomationProperties.Name="{Binding CancelLabel}" />
+        <Button x:Name="ShowRangeButton" Content="{Binding ShowLabel}" Style="{StaticResource Button.Primary}" Margin="8,0,0,0"
+                Padding="{StaticResource Padding.Button.Footer}" IsDefault="True" Command="{Binding ShowCommand}"
+                AutomationProperties.Name="{Binding ShowLabel}" />
+      </StackPanel>
+    </controls:ModalFrame.Footer>
+  </controls:ModalFrame>
+</UserControl>

@@ -1,0 +1,39 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:SettingsViewModel}">
+  <!-- Settings.dc.html: a three-column grid of six cards (gap 10) that scrolls vertically when messages make it taller (G11). -->
+  <ScrollViewer x:Name="SettingsScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <StackPanel>
+      <controls:InlineNotice x:Name="SettingsErrorNotice" Kind="Error" Margin="0,0,0,10"
+                             Visibility="{Binding ErrorText, Converter={StaticResource Converter.NullToVisibility}}">
+        <TextBlock Text="{Binding ErrorText}" TextWrapping="Wrap" />
+      </controls:InlineNotice>
+      <Grid x:Name="SettingsGrid">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="{StaticResource Size.Grid.Gap}" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="{StaticResource Size.Grid.Gap}" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="{StaticResource Size.Grid.Gap}" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <settings:ThisDeviceCard x:Name="ThisDevicePart" Grid.Row="0" Grid.Column="0" DataContext="{Binding ThisDevice}" />
+        <settings:PairingCard x:Name="PairingPart" Grid.Row="0" Grid.Column="2" DataContext="{Binding Pairing}" />
+        <settings:ClockCard x:Name="ClockPart" Grid.Row="0" Grid.Column="4" DataContext="{Binding Clock}" />
+        <settings:LimitsCard x:Name="LimitsPart" Grid.Row="2" Grid.Column="0" DataContext="{Binding Limits}" />
+        <settings:FirewallCard x:Name="FirewallPart" Grid.Row="2" Grid.Column="2" DataContext="{Binding Firewall}" />
+        <settings:SelfTestStorageCard x:Name="SelfTestStoragePart" Grid.Row="2" Grid.Column="4" DataContext="{Binding SelfTestStorage}" />
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

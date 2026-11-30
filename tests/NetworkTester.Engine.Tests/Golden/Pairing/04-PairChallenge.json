@@ -1,0 +1,11 @@
+{
+  "type": "PairChallenge",
+  "v": 1,
+  "runId": null,
+  "seq": 2,
+  "body": {
+    "yb": "kRPYYfXMZiFvhmZkS85iyErYo2qC8iDNPgwf7i9Ca3Q=",
+    "adB": "ECIiIiIiIiIiIiIiIiIiIiIgAR4LEr9QAIlBZZiJfByBeAbow4FSMiOXDGsmp0s\u002BPTs=",
+    "tagB": "b5pOzpxxpHdxdP7JTY5OVCwjgPD4\u002Bf3E9qSj2Pw7xDgnMRrMoZ096wooyoAzQWMlKMuteyUJvAKgJuHzj4T9fQ=="
+  }
+}

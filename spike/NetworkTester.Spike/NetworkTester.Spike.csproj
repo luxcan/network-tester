@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- A real window is needed to prove timing with the window minimised (PRP 01). -->
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>NetworkTester.Spike</RootNamespace>
+    <IsPublishable>true</IsPublishable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF projects drop System.IO from the implicit usings (System.Windows.Shapes.Path); the spike wants it back. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <!-- DPAPI (System.Security.Cryptography.ProtectedData) comes with the WindowsDesktop framework (UseWPF): NU1510. -->
+  <ItemGroup>
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+    <PackageReference Include="BouncyCastle.Cryptography" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Self-elevating removal prototype; sits beside the exe so %~dp0 finds it (firewall-remove proof). -->
+    <None Update="Proofs\remove-prototype.cmd" Link="remove-prototype.cmd" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

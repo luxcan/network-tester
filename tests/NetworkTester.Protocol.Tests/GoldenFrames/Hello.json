@@ -1,0 +1,38 @@
+{
+  "type": "Hello",
+  "v": 1,
+  "runId": null,
+  "seq": 1,
+  "body": {
+    "minVersion": 1,
+    "maxVersion": 1,
+    "appVersion": "1.0.0",
+    "deviceId": "11111111-1111-1111-1111-111111111111",
+    "deviceName": "HQ",
+    "hostname": "HQ-PC",
+    "purpose": "test",
+    "nonce": "EREREREREREREREREREREQ==",
+    "stopwatchFrequency": 10000000,
+    "osBuild": "10.0.26100",
+    "osFeatures": [
+      "tls13",
+      "ip-recvttl",
+      "hires-timer"
+    ],
+    "capabilities": [
+      "udp-echo-v1",
+      "tcp-connect-v1",
+      "tcp-tput-v1",
+      "path-mtu-v1",
+      "host-metrics-v1",
+      "clock-v1",
+      "peer-link-v1",
+      "reachability-v1"
+    ],
+    "userName": "a.lee",
+    "advertisedAddress": "hq.example.lan",
+    "controlPort": 47200,
+    "dataPort": 47201,
+    "utcOffsetMinutes": 480
+  }
+}

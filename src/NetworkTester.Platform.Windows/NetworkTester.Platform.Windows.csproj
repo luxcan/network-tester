@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>NetworkTester.Platform.Windows</RootNamespace>
+    <!-- [LibraryImport] source-generated P/Invoke needs it (PRPs 07, 09-14, 20). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <!-- DPAPI CurrentUser for data\identity.key (PRP 07). -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <!-- MSFT_NetTCPSetting (InitialRto, auto-tuning) through WMI (PRP 09); PRPs 13/20 reuse it. -->
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetworkTester.Engine\NetworkTester.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NetworkTester.Engine.Tests" />
+  </ItemGroup>
+
+</Project>

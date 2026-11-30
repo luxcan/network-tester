@@ -1,0 +1,46 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.PortsSheetView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             xmlns:maintenance="clr-namespace:NetworkTester.Engine.Maintenance;assembly=NetworkTester.Engine"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:PortsSheetViewModel}"
+             Width="{StaticResource Size.Modal.PortsSheet}"
+             AutomationProperties.Name="{Binding Title}">
+  <!-- PRP 20 § 5: a read-only, centred modal (U-7) with the exe's path and the configured ports; Copy (secondary) · Close (primary). -->
+  <controls:ModalFrame x:Name="PortsSheetFrame" Header="{Binding Title}" CloseCommand="{Binding CloseSheetCommand}">
+    <StackPanel>
+      <TextBlock x:Name="PortsSheetHeading" Text="{Binding Heading}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10" />
+      <ItemsControl x:Name="PortsSheetLines" ItemsSource="{Binding Lines}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type maintenance:PortsSheetLine}">
+            <Grid Margin="0,0,0,6">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="110" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Label}" Foreground="{StaticResource Brush.TextMuted}" />
+              <TextBlock Grid.Column="1" TextWrapping="Wrap">
+                <Run Text="{Binding Value, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Detail, Mode=OneWay}" Foreground="{StaticResource Brush.TextMuted}" />
+              </TextBlock>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock x:Name="PortsSheetCopied" Style="{StaticResource Text.Muted}" Text="{Binding CopyText}" Margin="0,6,0,0"
+                 Visibility="{Binding CopyText, Converter={StaticResource Converter.NullToVisibility}}" />
+    </StackPanel>
+    <controls:ModalFrame.Footer>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="CopyButton" Content="{Binding CopyLabel}" Padding="{StaticResource Padding.Button.Footer}" Margin="0,0,8,0"
+                Command="{Binding CopyCommand}" AutomationProperties.Name="{Binding CopyLabel}" />
+        <Button x:Name="ClosePortsSheetButton" Content="{Binding CloseLabel}" Style="{StaticResource Button.Primary}"
+                Padding="{StaticResource Padding.Button.Footer}" IsDefault="True" Command="{Binding CloseSheetCommand}"
+                AutomationProperties.Name="{Binding CloseLabel}" />
+      </StackPanel>
+    </controls:ModalFrame.Footer>
+  </controls:ModalFrame>
+</UserControl>

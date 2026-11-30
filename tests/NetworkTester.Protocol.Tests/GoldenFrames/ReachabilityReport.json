@@ -1,0 +1,12 @@
+{
+  "type": "ReachabilityReport",
+  "v": 1,
+  "runId": null,
+  "seq": 10,
+  "body": {
+    "control": "ok",
+    "dataTcp": "ok",
+    "dataUdp": "noAnswer",
+    "checkedUtc": "2026-01-02T03:04:05.0000000Z"
+  }
+}

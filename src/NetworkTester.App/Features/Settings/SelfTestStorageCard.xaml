@@ -1,0 +1,74 @@
+<UserControl x:Class="NetworkTester.App.Features.Settings.SelfTestStorageCard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:settings="clr-namespace:NetworkTester.App.Features.Settings"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=settings:SelfTestStorageSectionViewModel}">
+  <!-- Settings.dc.html card 6: the floor, can-send, last self-test, data, disk; Run self-test and the red-outline Remove from this PC…,
+       whose confirmation, progress and report are an inline danger panel under the buttons (U-7, U-8). -->
+  <controls:Card Padding="{StaticResource Padding.SettingsCard}" AutomationProperties.Name="{Binding Heading}">
+    <StackPanel>
+      <TextBlock x:Name="SelfTestHeading" Style="{StaticResource Text.Section}" Text="{Binding Heading}" Margin="0,0,0,8" />
+      <controls:KeyValueGrid ColumnGap="12" RowGap="4" TextElement.FontSize="{StaticResource Font.Size.Small}">
+        <TextBlock Text="{Binding FloorLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="FloorValue" Text="{Binding FloorText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding CanSendLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="CanSendValue" Text="{Binding CanSendText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding LastSelfTestLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="LastSelfTestValue" Text="{Binding LastSelfTestText}" TextWrapping="Wrap"
+                   Foreground="{Binding LastSelfTestLevel, Converter={StaticResource Converter.LevelToBrush}}" />
+        <TextBlock Text="{Binding DataLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="DataValue" Text="{Binding DataText}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding DiskLabel}" Foreground="{StaticResource Brush.TextMuted}" />
+        <TextBlock x:Name="DiskValue" Text="{Binding DiskText}" TextWrapping="Wrap" />
+      </controls:KeyValueGrid>
+      <TextBlock x:Name="RunError" Style="{StaticResource Text.FieldError}" Text="{Binding RunErrorText}" Margin="0,8,0,0"
+                 Visibility="{Binding RunErrorText, Converter={StaticResource Converter.NullToVisibility}}" />
+      <WrapPanel Margin="0,8,0,0">
+        <Button x:Name="RunSelfTestButton" Content="{Binding RunButtonText}" Command="{Binding RunOrStopCommand}" Margin="0,0,8,0"
+                ToolTip="{Binding RunDisabledReason}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding RunButtonText}" />
+        <Button x:Name="RemoveFromPcButton" Style="{StaticResource Button.DangerOutline}" Content="{Binding Remove.StartLabel}"
+                Command="{Binding Remove.StartCommand}" AutomationProperties.Name="{Binding Remove.StartLabel}" />
+      </WrapPanel>
+
+      <controls:InlineNotice x:Name="RemovePanel" Kind="Danger" Padding="12" Margin="0,8,0,0"
+                             Visibility="{Binding Remove.IsOpen, Converter={StaticResource Converter.BoolToVisibility}}">
+        <controls:InlineNotice.InputBindings>
+          <KeyBinding Key="Escape" Command="{Binding Remove.KeepCommand}" />
+        </controls:InlineNotice.InputBindings>
+        <StackPanel DataContext="{Binding Remove}">
+          <TextBlock x:Name="RemoveTitle" Text="{Binding Title}" FontSize="{StaticResource Font.Size.Body}" FontWeight="SemiBold"
+                     Foreground="{StaticResource Brush.Red.Text}" TextWrapping="Wrap" Margin="0,0,0,8" />
+          <StackPanel Visibility="{Binding IsConfirming, Converter={StaticResource Converter.BoolToVisibility}}">
+            <TextBlock x:Name="RemoveConfirmation" Text="{Binding ConfirmationText}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}"
+                       Foreground="{StaticResource Brush.TextSecondary}" LineHeight="{StaticResource Font.LineHeight.Small}" Margin="0,0,0,8" />
+            <DockPanel>
+              <Button x:Name="KeepButton" DockPanel.Dock="Left" Content="{Binding KeepLabel}" Command="{Binding KeepCommand}" IsDefault="True"
+                      AutomationProperties.Name="{Binding KeepLabel}" />
+              <Button x:Name="ConfirmRemoveButton" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}" Content="{Binding RemoveLabel}"
+                      Command="{Binding RemoveCommand}" AutomationProperties.Name="{Binding RemoveLabel}" />
+            </DockPanel>
+          </StackPanel>
+          <TextBlock x:Name="RemoveProgress" Text="{Binding ProgressText}" FontSize="{StaticResource Font.Size.Small}" TextWrapping="Wrap"
+                     Visibility="{Binding ProgressText, Converter={StaticResource Converter.NullToVisibility}}" />
+          <ItemsControl x:Name="RemoveResult" ItemsSource="{Binding ResultLines}" Focusable="False"
+                        Visibility="{Binding HasResult, Converter={StaticResource Converter.BoolToVisibility}}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="{StaticResource Font.Size.Small}" Margin="0,0,0,4"
+                           Foreground="{Binding DataContext.ResultLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource Converter.LevelToBrush}}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button x:Name="CloseAppButton" Content="{Binding CloseLabel}" Command="{Binding CloseAppCommand}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                  AutomationProperties.Name="{Binding CloseLabel}" Visibility="{Binding ShowsClose, Converter={StaticResource Converter.BoolToVisibility}}" />
+        </StackPanel>
+      </controls:InlineNotice>
+
+      <TextBlock x:Name="SelfTestCaption" Style="{StaticResource Text.Muted}" Text="{Binding Caption}" TextWrapping="Wrap" Margin="0,8,0,0" />
+    </StackPanel>
+  </controls:Card>
+</UserControl>

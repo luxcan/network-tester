@@ -1,0 +1,29 @@
+{
+  "type": "TestRequest",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 2,
+  "body": {
+    "phase": "latency",
+    "spec": {
+      "$kind": "udpEcho",
+      "ratePps": 50,
+      "smallPayloadBytes": 72,
+      "largePayloadBytes": 1300,
+      "largeEvery": 10,
+      "duration": 30000000000,
+      "warmupProbes": 20,
+      "lateThreshold": 3000000000,
+      "schedule": "fixed",
+      "dscp": 46,
+      "measureUnderLoad": false
+    },
+    "profile": "quickCheck",
+    "requestedBy": {
+      "userName": "a.lee",
+      "deviceName": "HQ"
+    },
+    "preflight": false,
+    "runStartedUtc": "2026-01-02T03:04:05.0000000Z"
+  }
+}

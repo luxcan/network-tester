@@ -1,0 +1,26 @@
+{
+  "type": "TestRequest",
+  "v": 1,
+  "runId": "0F8FAD5B-D9CB-469F-A165-70867728950E",
+  "seq": 4,
+  "body": {
+    "phase": "throughputForward",
+    "spec": {
+      "$kind": "tcpThroughput",
+      "direction": "initiatorToResponder",
+      "rateMbps": 300,
+      "durationPerDirection": 10000000000,
+      "omit": 2000000000,
+      "streams": 4,
+      "writeBytes": 131072,
+      "windowOverrideBytes": null
+    },
+    "profile": "commissionLink",
+    "requestedBy": {
+      "userName": "a.lee",
+      "deviceName": "HQ"
+    },
+    "preflight": true,
+    "runStartedUtc": "2026-01-02T03:04:05.0000000Z"
+  }
+}

@@ -1,0 +1,16 @@
+Network Tester · Commission link · HQ ↔ Branch-02
+Time: 2026-11-28 01:12:03–01:14:41 UTC · HQ 09:12–09:14 (UTC+08:00) · Branch-02 09:12–09:14 (UTC+08:00)
+Started by a.lee, as reported by HQ · measured from HQ
+Outcome: Completed
+Method: UDP echo 72 B and 1,300 B, best effort (DSCP 0, UDP 47201); TCP 4 streams at 400 Mbit/s, 10 s each way
+Latency (small probes): RTT p50 12.4 ms · min 11.9 · p95 14.1 · p99 18.9 ms
+Loss: 0.00 % (0 of 2,900) · HQ → Branch-02 0 · Branch-02 → HQ 0
+Jitter: 0.9 / 2.4 ms (mean / worst second) · Delay spread 7.0 ms
+Throughput: HQ → Branch-02 482 Mbit/s · Branch-02 → HQ 471 Mbit/s
+Under load: +6 ms while loading HQ → Branch-02 (Good) · +4 ms while loading Branch-02 → HQ (Good)
+Trust: All green
+Findings:
+- Good for calls: 12.4 ms median, no loss.
+- Throughput reached the chosen rate in both directions.
+Not tested: QoS classes, other times of day (see monitoring).
+Calls limits: provisional set v1

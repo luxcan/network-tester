@@ -1,0 +1,16 @@
+{
+  "type": "PairIdentity",
+  "v": 1,
+  "runId": null,
+  "seq": 3,
+  "body": {
+    "deviceId": "22222222-2222-2222-2222-222222222222",
+    "deviceName": "HQ",
+    "hostname": "hq.example.lan",
+    "appVersion": "1.0.0",
+    "advertisedAddress": "hq.example.lan",
+    "controlPort": 47200,
+    "dataPort": 47201,
+    "certificateDer": "Xl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5eXl5e"
+  }
+}

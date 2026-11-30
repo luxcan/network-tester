@@ -1,0 +1,9 @@
+{
+  "type": "Ping",
+  "v": 1,
+  "runId": null,
+  "seq": 5,
+  "body": {
+    "reply": false
+  }
+}

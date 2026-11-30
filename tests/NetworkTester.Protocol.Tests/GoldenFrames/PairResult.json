@@ -1,0 +1,12 @@
+{
+  "type": "PairResult",
+  "v": 1,
+  "runId": null,
+  "seq": 4,
+  "body": {
+    "dialBack": "ok",
+    "observedSourceAddress": "10.20.0.5",
+    "viaNat": false,
+    "canDial": "both"
+  }
+}

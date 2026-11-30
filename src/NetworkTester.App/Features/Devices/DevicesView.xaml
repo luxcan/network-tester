@@ -1,0 +1,351 @@
+<UserControl x:Class="NetworkTester.App.Features.Devices.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:NetworkTester.App.Controls"
+             xmlns:devices="clr-namespace:NetworkTester.App.Features.Devices"
+             xmlns:peers="clr-namespace:NetworkTester.Engine.Peers;assembly=NetworkTester.Engine"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=devices:DevicesViewModel}">
+  <!--
+    No peers: FirstLaunch.dc.html (the this-device line, then the empty state filling the content, PRP 16).
+    Peers: Main.dc.html (heading + caption, the Devices table in a white card, the footnote; PRP 17).
+  -->
+  <DockPanel>
+    <controls:InlineNotice DockPanel.Dock="Top" Kind="Error" Margin="0,0,0,8"
+                           Visibility="{Binding ErrorText, Converter={StaticResource Converter.NullToVisibility}}">
+      <TextBlock Text="{Binding ErrorText}" />
+    </controls:InlineNotice>
+
+    <StackPanel x:Name="ThisDeviceLine" DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8"
+                TextElement.FontSize="{StaticResource Font.Size.Small}" TextElement.Foreground="{StaticResource Brush.TextSecondary}"
+                Visibility="{Binding HasPeers, Converter={StaticResource Converter.BoolToVisibility.Invert}}">
+      <controls:StatusDot Diameter="{StaticResource Size.Dot.Inline}" Margin="0,0,6,0">
+        <controls:StatusDot.Style>
+          <Style TargetType="controls:StatusDot" BasedOn="{StaticResource {x:Type controls:StatusDot}}">
+            <Setter Property="Fill" Value="{StaticResource Brush.Error}" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsListening}" Value="True">
+                <Setter Property="Fill" Value="{StaticResource Brush.Ok}" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </controls:StatusDot.Style>
+      </controls:StatusDot>
+      <TextBlock x:Name="ThisDeviceText" VerticalAlignment="Center">
+        <Run Text="This device: " /><Run Text="{Binding ThisDeviceName, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="{Binding ThisDeviceRest, Mode=OneWay}" />
+      </TextBlock>
+      <Button x:Name="ChangeInSettingsLink" Style="{StaticResource Button.Link}" Content="Change in Settings" Margin="12,0,0,0"
+              FontSize="{StaticResource Font.Size.Small}" VerticalAlignment="Center"
+              Command="{Binding ChangeInSettingsCommand}" AutomationProperties.Name="Change in Settings" />
+    </StackPanel>
+
+    <Grid>
+      <!-- Main.dc.html: content-sized from the top (few rows: the footnote sits right under the card); with many rows the
+           panel fills the content and the grid scrolls inside its card (G3). -->
+      <DockPanel x:Name="DevicesTable" VerticalAlignment="Top"
+                 Visibility="{Binding HasPeers, Converter={StaticResource Converter.BoolToVisibility}}">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+          <TextBlock x:Name="DevicesHeading" Style="{StaticResource Text.Section}" Text="{Binding HeadingText}" VerticalAlignment="Bottom" />
+          <TextBlock x:Name="DevicesCaption" Style="{StaticResource Text.Muted}" Text="{Binding CaptionText}" Margin="12,0,0,1"
+                     VerticalAlignment="Bottom" />
+        </StackPanel>
+        <TextBlock x:Name="DevicesFootnote" DockPanel.Dock="Bottom" Style="{StaticResource Text.Muted}" Text="{Binding FootnoteText}"
+                   TextWrapping="Wrap" Margin="0,8,0,0" />
+        <controls:Card x:Name="DevicesCard" Padding="0">
+          <ScrollViewer x:Name="DevicesScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+            <!-- The ScrollViewer measures its content at infinite width, where star columns collapse: the grid takes the
+                 viewport's width, never less than 1100 (G4). -->
+            <DataGrid x:Name="DevicesGrid" MinWidth="1100" Width="{Binding ViewportWidth, ElementName=DevicesScroll}" ItemsSource="{Binding Rows}"
+                      AutomationProperties.Name="Devices paired with this device">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Name" Width="12*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <Button x:Name="NameLink" Content="{Binding Name}" Command="{Binding OpenLinkDetailCommand}" HorizontalAlignment="Left"
+                              FontWeight="SemiBold" AutomationProperties.Name="{Binding NameAutomationName}">
+                        <Button.Style>
+                          <Style TargetType="Button" BasedOn="{StaticResource Button.Link}">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsRevoked}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Button.Style>
+                      </Button>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Address" Width="15*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel>
+                        <StackPanel.Style>
+                          <Style TargetType="StackPanel">
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsRevoked}" Value="True">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding AddressPrimary}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding AddressSecondary}" FontSize="{StaticResource Font.Size.Caption}" TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding AddressSecondary, Converter={StaticResource Converter.NullToVisibility}}">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsRevoked}" Value="True">
+                                  <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Version" Width="8*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel>
+                        <StackPanel.Style>
+                          <Style TargetType="StackPanel">
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsVersionOlder}" Value="True">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Warn}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding IsRevoked}" Value="True">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding VersionText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding VersionNote}" FontSize="{StaticResource Font.Size.Caption}" TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding VersionNote, Converter={StaticResource Converter.NullToVisibility}}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Reachable" Width="16*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel x:Name="ReachableCell" Orientation="Horizontal">
+                        <StackPanel.Style>
+                          <Style TargetType="StackPanel">
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Reachability}" Value="{x:Static peers:Reachability.Unreachable}">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Error}" />
+                                <Setter Property="TextElement.FontWeight" Value="SemiBold" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Reachability}" Value="{x:Static peers:Reachability.NotRunning}">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextMuted}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Reachability}" Value="{x:Static peers:Reachability.Unknown}">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextMuted}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding Reachability}" Value="{x:Static peers:Reachability.Revoked}">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </StackPanel.Style>
+                        <controls:StatusDot Margin="0,0,6,0" Fill="{Binding Reachability, Converter={StaticResource Converter.ReachabilityToBrush}}"
+                                            IsHollow="{Binding IsDotHollow}"
+                                            Visibility="{Binding HasDot, Converter={StaticResource Converter.BoolToVisibility}}" />
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock Text="{Binding ReachableText}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding ReachableNote}" FontSize="{StaticResource Font.Size.Caption}" TextTrimming="CharacterEllipsis"
+                                     Visibility="{Binding ReachableNote, Converter={StaticResource Converter.NullToVisibility}}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="RTT p50" Width="7*">
+                  <DataGridTemplateColumn.HeaderStyle>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                      <Setter Property="HorizontalContentAlignment" Value="Right" />
+                    </Style>
+                  </DataGridTemplateColumn.HeaderStyle>
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding RttText}" HorizontalAlignment="Right">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding AreLiveValuesDisabled}" Value="True">
+                                  <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding LiveAgeText}" Style="{StaticResource Text.Caption}" Foreground="{StaticResource Brush.TextDisabled}"
+                                   HorizontalAlignment="Right" Visibility="{Binding LiveAgeText, Converter={StaticResource Converter.NullToVisibility}}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Loss" Width="6*">
+                  <DataGridTemplateColumn.HeaderStyle>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                      <Setter Property="HorizontalContentAlignment" Value="Right" />
+                    </Style>
+                  </DataGridTemplateColumn.HeaderStyle>
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <TextBlock Text="{Binding LossText}" HorizontalAlignment="Right">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{Binding LossLevel, Converter={StaticResource Converter.LevelToBrush}}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsLossStrong}" Value="True">
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding AreLiveValuesDisabled}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Jitter" Width="7*">
+                  <DataGridTemplateColumn.HeaderStyle>
+                    <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                      <Setter Property="HorizontalContentAlignment" Value="Right" />
+                    </Style>
+                  </DataGridTemplateColumn.HeaderStyle>
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <TextBlock Text="{Binding JitterText}" HorizontalAlignment="Right">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding AreLiveValuesDisabled}" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Width="12*">
+                  <DataGridTemplateColumn.Header>
+                    <TextBlock><Run Text="Last throughput " /><Run Text="(↑ / ↓)" FontWeight="Normal" /></TextBlock>
+                  </DataGridTemplateColumn.Header>
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel>
+                        <StackPanel.Style>
+                          <Style TargetType="StackPanel">
+                            <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.Text}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsThroughputOld}" Value="True">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextMuted}" />
+                              </DataTrigger>
+                              <DataTrigger Binding="{Binding IsThroughputMissing}" Value="True">
+                                <Setter Property="TextElement.Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{Binding ThroughputText}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding ThroughputWhen}" FontSize="{StaticResource Font.Size.Caption}" TextTrimming="CharacterEllipsis"
+                                   Visibility="{Binding ThroughputWhen, Converter={StaticResource Converter.NullToVisibility}}">
+                          <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                              <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}" />
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsThroughputMissing}" Value="True">
+                                  <Setter Property="Foreground" Value="{StaticResource Brush.TextDisabled}" />
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </TextBlock.Style>
+                        </TextBlock>
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Clock" Width="7*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <TextBlock Text="{Binding ClockText}" Foreground="{Binding ClockKind, Converter={StaticResource Converter.ClockStatusKindToBrush}}"
+                                 TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn Header="Actions" Width="10*">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate DataType="{x:Type devices:DeviceRowViewModel}">
+                      <StackPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsRevoked, Converter={StaticResource Converter.BoolToVisibility.Invert}}">
+                          <Button x:Name="RunTestLink" Style="{StaticResource Button.Link}" Content="Run test" Command="{Binding RunTestCommand}"
+                                  ToolTip="{Binding RunTestDisabledReason}" AutomationProperties.Name="Run test"
+                                  AutomationProperties.HelpText="{Binding RunTestDisabledReason}" />
+                          <TextBlock Text=" · " VerticalAlignment="Center" />
+                        </StackPanel>
+                        <Button x:Name="EditLink" Style="{StaticResource Button.Link}" Content="Edit" Command="{Binding EditCommand}"
+                                AutomationProperties.Name="Edit" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+              </DataGrid.Columns>
+            </DataGrid>
+          </ScrollViewer>
+        </controls:Card>
+      </DockPanel>
+
+      <controls:Card x:Name="EmptyState" Padding="{StaticResource Padding.EmptyState}"
+                     Visibility="{Binding HasPeers, Converter={StaticResource Converter.BoolToVisibility.Invert}}">
+        <StackPanel MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Canvas Width="56" Height="32" Margin="0,0,0,14" HorizontalAlignment="Center">
+            <Ellipse Canvas.Left="2" Canvas.Top="8" Width="16" Height="16" Stroke="{StaticResource Brush.Accent}" StrokeThickness="2" />
+            <Ellipse Canvas.Left="38" Canvas.Top="8" Width="16" Height="16" Stroke="{StaticResource Brush.Accent}" StrokeThickness="2" />
+            <Line X1="20" Y1="16" X2="36" Y2="16" Stroke="{StaticResource Brush.Accent}" StrokeThickness="2" StrokeDashArray="1.5 1.5" />
+          </Canvas>
+          <TextBlock x:Name="EmptyTitle" Style="{StaticResource Text.Empty}" Text="{Binding EmptyTitle}" HorizontalAlignment="Center"
+                     Margin="0,0,0,14" />
+          <TextBlock Text="{Binding EmptyBody}" Foreground="{StaticResource Brush.TextSecondary}" TextWrapping="Wrap" TextAlignment="Center"
+                     LineHeight="{StaticResource Font.LineHeight.Body}" Margin="0,0,0,14" />
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <Button x:Name="EmptyShowCodeButton" Content="Show a code" Style="{StaticResource Button.LargePrimary}" Margin="0,0,8,0"
+                    Command="{Binding ShowCodeCommand}" AutomationProperties.Name="Show a code" />
+            <Button x:Name="EmptyEnterCodeButton" Content="Enter a code" Style="{StaticResource Button.Large}"
+                    Command="{Binding EnterCodeCommand}" AutomationProperties.Name="Enter a code" />
+          </StackPanel>
+          <TextBlock Style="{StaticResource Text.Muted}" Text="{Binding EmptyCaption}" TextWrapping="Wrap" TextAlignment="Center" />
+        </StackPanel>
+      </controls:Card>
+    </Grid>
+  </DockPanel>
+</UserControl>

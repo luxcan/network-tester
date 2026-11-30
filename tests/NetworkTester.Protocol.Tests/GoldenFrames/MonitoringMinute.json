@@ -1,0 +1,19 @@
+{
+  "type": "MonitoringMinute",
+  "v": 1,
+  "runId": null,
+  "seq": 11,
+  "body": {
+    "minuteUtc": "2026-01-02T03:04:00.0000000Z",
+    "sent": 600,
+    "received": 595,
+    "histogram": "ApxGkAKgRsMC",
+    "longestGapMs": 300,
+    "underLoad": false,
+    "ratePps": 10,
+    "lostForward": 3,
+    "lostReverse": 2,
+    "minUs": 11800,
+    "jitterMeanUs": 420
+  }
+}
